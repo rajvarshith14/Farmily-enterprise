@@ -1,0 +1,49 @@
+
+> farmily---enterprise-farmer-to-market-ecosystem@0.0.0 lint
+> tsc --noEmit
+
+components/FarmersMarket.tsx(171,68): error TS2345: Argument of type '"All" | "Fruits" | "Vegetables" | "Grains" | "Seeds" | "Pesticides" | "Machinery" | "Spices"' is not assignable to parameter of type 'SetStateAction<ProductCategory>'.
+  Type '"Spices"' is not assignable to type 'SetStateAction<ProductCategory>'.
+components/FarmersMarket.tsx(226,72): error TS2345: Argument of type '"All" | "Fruits" | "Vegetables" | "Grains" | "Seeds" | "Pesticides" | "Machinery" | "Spices"' is not assignable to parameter of type 'SetStateAction<ProductCategory>'.
+  Type '"Spices"' is not assignable to type 'SetStateAction<ProductCategory>'.
+components/MandiPricesModal.tsx(84,31): error TS2339: Property 'length' does not exist on type '{ data: MandiData[]; isFallback: boolean; }'.
+components/MandiPricesModal.tsx(101,30): error TS2345: Argument of type '{ data: MandiData[]; isFallback: boolean; }' is not assignable to parameter of type 'SetStateAction<MandiData[]>'.
+components/MandiPricesModal.tsx(104,64): error TS2740: Type '{ data: MandiData[]; isFallback: boolean; }' is missing the following properties from type 'MandiData[]': length, pop, push, concat, and 29 more.
+components/PriceTrendModal.tsx(66,51): error TS2353: Object literal may only specify known properties, and 'borderDash' does not exist in type '_DeepPartialObject<Partial<GridLineOptions>>'.
+components/SellPage.tsx(144,18): error TS2339: Property 'map' does not exist on type '{ data: MandiData[]; isFallback: boolean; }'.
+components/SellPage.tsx(147,47): error TS2339: Property 'length' does not exist on type '{ data: MandiData[]; isFallback: boolean; }'.
+components/SmartWeatherModal.tsx(7,7): error TS2739: Type '{ Sunny: FC<IconProps>; 'Partly Cloudy': FC<IconProps>; Cloudy: FC<IconProps>; Rainy: FC<IconProps>; Stormy: FC<IconProps>; Windy: FC<...>; }' is missing the following properties from type 'Record<WeatherCondition, FC<{ className?: string; }>>': Snowy, Foggy
+components/VoiceAssistantModal.tsx(136,29): error TS2339: Property 'length' does not exist on type '{ data: MandiData[]; isFallback: boolean; }'.
+improvements/famers toolkit fix/CropCareModal.tsx(2,45): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+improvements/famers toolkit fix/CropCareModal.tsx(3,69): error TS2307: Cannot find module '../services/geminiService' or its corresponding type declarations.
+improvements/famers toolkit fix/CropCareModal.tsx(4,30): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/famers toolkit fix/CropRotationPlannerModal.tsx(2,65): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/famers toolkit fix/CropRotationPlannerModal.tsx(3,37): error TS2307: Cannot find module '../services/geminiService' or its corresponding type declarations.
+improvements/famers toolkit fix/CropRotationPlannerModal.tsx(4,34): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+improvements/famers toolkit fix/CropRotationPlannerModal.tsx(5,32): error TS2307: Cannot find module '../contexts/LanguageContext' or its corresponding type declarations.
+improvements/famers toolkit fix/FertilizerCalculatorModal.tsx(4,42): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+improvements/famers toolkit fix/FertilizerCalculatorModal.tsx(5,45): error TS2307: Cannot find module '../services/geminiService' or its corresponding type declarations.
+improvements/famers toolkit fix/FertilizerCalculatorModal.tsx(6,60): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/famers toolkit fix/FertilizerCalculatorModal.tsx(7,32): error TS2307: Cannot find module '../contexts/LanguageContext' or its corresponding type declarations.
+improvements/famers toolkit fix/GovtSchemesModal.tsx(2,27): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+improvements/famers toolkit fix/GovtSchemesModal.tsx(3,33): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/famers toolkit fix/IrrigationPlannerModal.tsx(2,63): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/famers toolkit fix/IrrigationPlannerModal.tsx(3,37): error TS2307: Cannot find module '../services/geminiService' or its corresponding type declarations.
+improvements/famers toolkit fix/IrrigationPlannerModal.tsx(4,34): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+improvements/famers toolkit fix/IrrigationPlannerModal.tsx(5,32): error TS2307: Cannot find module '../contexts/LanguageContext' or its corresponding type declarations.
+improvements/famers toolkit fix/MandiPricesModal.tsx(4,27): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+improvements/famers toolkit fix/MandiPricesModal.tsx(5,33): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/famers toolkit fix/MandiPricesModal.tsx(6,60): error TS2307: Cannot find module '../services/geminiService' or its corresponding type declarations.
+improvements/famers toolkit fix/SeedRateCalculatorModal.tsx(2,64): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/famers toolkit fix/SeedRateCalculatorModal.tsx(3,35): error TS2307: Cannot find module '../services/geminiService' or its corresponding type declarations.
+improvements/famers toolkit fix/SeedRateCalculatorModal.tsx(4,32): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+improvements/famers toolkit fix/SeedRateCalculatorModal.tsx(5,32): error TS2307: Cannot find module '../contexts/LanguageContext' or its corresponding type declarations.
+improvements/SellPage.tsx(135,18): error TS2339: Property 'map' does not exist on type '{ data: MandiData[]; isFallback: boolean; }'.
+improvements/SellPage.tsx(138,47): error TS2339: Property 'length' does not exist on type '{ data: MandiData[]; isFallback: boolean; }'.
+improvements/SmartWeatherModal.tsx(4,113): error TS2307: Cannot find module './Icons' or its corresponding type declarations.
+improvements/SmartWeatherModal.tsx(7,7): error TS2739: Type '{ Sunny: any; 'Partly Cloudy': any; Cloudy: any; Rainy: any; Stormy: any; Windy: any; }' is missing the following properties from type 'Record<WeatherCondition, FC<{ className?: string; }>>': Snowy, Foggy
+improvements/SmartWeatherModal.tsx(135,38): error TS2339: Property 'alerts' does not exist on type 'FarmingAdvice'.
+improvements/SmartWeatherModal.tsx(135,55): error TS2339: Property 'alerts' does not exist on type 'FarmingAdvice'.
+improvements/SmartWeatherModal.tsx(140,49): error TS2339: Property 'alerts' does not exist on type 'FarmingAdvice'.
+improvements/SmartWeatherModal.tsx(192,50): error TS2339: Property 'tips' does not exist on type 'FarmingAdvice'.
+improvements/TaskReminderModal.tsx(4,120): error TS2307: Cannot find module './Icons' or its corresponding type declarations.

@@ -1,0 +1,9 @@
+{
+  "name": "Farmily - Enterprise Farmer-to-Market Ecosystem",
+  "description": "An industry-ready agrarian intelligence platform. Farmily connects farmers directly with global buyers using a Generative AI decision engine for real-time price optimization, multi-modal crop disease diagnosis, and precision agronomy toolsets.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
