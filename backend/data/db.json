@@ -152,7 +152,7 @@
       "identifier": "farmer1",
       "id": "0eeda78d-bf22-4463-b997-794f21b3142f",
       "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-      "name": "Raj",
+      "name": "Raj Varshith",
       "role": "farmer",
       "farmerId": "FARMER1",
       "location": {
@@ -201,6 +201,23 @@
         "listings": [],
         "tracking": []
       }
+    },
+    {
+      "email": "rajvarshith42@gmail.com",
+      "phone": "8919238767",
+      "identifier": "expert1",
+      "id": "ca8dcb1b-eb6c-4cf2-92a9-75b47bb5a6b6",
+      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "name": "Raj Varshith",
+      "role": "expert",
+      "location": {
+        "city": "Unknown City",
+        "state": "Unknown State"
+      },
+      "profileImage": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+      "isPro": true,
+      "bio": "A dedicated expert on the Farmily platform.",
+      "memberSince": "Mar 2026"
     }
   ],
   "farmers": [
@@ -309,7 +326,7 @@
       "id": 102,
       "name": "Guntur Red Chilli",
       "images": [
-        "https://images.pexels.com/photos/1395982/pexels-photo-1395982.jpeg?auto=compress&cs=tinysrgb&w=800"
+        "/market/red_chilli.png"
       ],
       "category": "Vegetables",
       "quantity": 200,
@@ -526,7 +543,7 @@
       "id": 107,
       "name": "Foxtail Millet",
       "images": [
-        "https://images.pexels.com/photos/7421208/pexels-photo-7421208.jpeg?auto=compress&cs=tinysrgb&w=800"
+        "/market/foxtail_millet.png"
       ],
       "category": "Grains",
       "quantity": 80,
@@ -694,6 +711,129 @@
       ],
       "eta": "1-2 days",
       "isOrganic": false
+    },
+    {
+      "id": 114,
+      "name": "Certified Paddy Seeds",
+      "images": [
+        "/market/paddy_seeds.png"
+      ],
+      "category": "Seeds",
+      "quantity": 75,
+      "unit": "bags",
+      "price": 950,
+      "farmerId": 1,
+      "dateListed": "2026-03-17T09:30:00Z",
+      "mandiPriceRange": {
+        "min": 900,
+        "max": 1000,
+        "modal": 950
+      },
+      "description": "Certified paddy seed bags with strong germination performance for seasonal sowing and transplanting prep.",
+      "benefits": [
+        "High germination",
+        "Seed-lot traceability",
+        "Suitable for bulk sowing"
+      ],
+      "qualityInfo": "Packed seed lots with clean grading and labeled batches.",
+      "grade": "Certified",
+      "assay": {
+        "assayed": true,
+        "grade": "Certified",
+        "reportId": "QA-114-SEED"
+      },
+      "location": {
+        "lat": 17,
+        "lng": 79.2,
+        "city": "Nalgonda",
+        "state": "Telangana"
+      },
+      "deliveryOptions": [
+        "Standard Delivery",
+        "Pickup"
+      ],
+      "eta": "2 days",
+      "isOrganic": false
+    },
+    {
+      "id": 115,
+      "name": "Bio Neem Crop Protector",
+      "images": [
+        "/market/neem_protector.png"
+      ],
+      "category": "Pesticides",
+      "quantity": 120,
+      "unit": "liters",
+      "price": 340,
+      "farmerId": 2,
+      "dateListed": "2026-03-17T11:00:00Z",
+      "mandiPriceRange": {
+        "min": 320,
+        "max": 360,
+        "modal": 340
+      },
+      "description": "Neem-based bio pesticide concentrate for preventive spray programs in vegetables and fruit crops.",
+      "benefits": [
+        "Botanical formulation",
+        "Useful against sucking pests",
+        "Lower residue approach"
+      ],
+      "qualityInfo": "Liquid concentrate. Dilute before application as per use guidance.",
+      "grade": "Premium",
+      "assay": {
+        "assayed": true,
+        "grade": "Premium",
+        "reportId": "QA-115-PEST"
+      },
+      "location": {
+        "lat": 16.3,
+        "lng": 80.4,
+        "city": "Guntur",
+        "state": "Andhra Pradesh"
+      },
+      "deliveryOptions": [
+        "Standard Delivery"
+      ],
+      "eta": "2-3 days",
+      "isOrganic": true
+    },
+    {
+      "id": 116,
+      "name": "Mini Power Tiller",
+      "images": [
+        "https://upload.wikimedia.org/wikipedia/commons/e/e9/Boy_plowing_with_a_tractor_at_sunset_in_Don_Det%2C_Laos.jpg"
+      ],
+      "category": "Machinery",
+      "quantity": 8,
+      "unit": "units",
+      "price": 68500,
+      "farmerId": 3,
+      "dateListed": "2026-03-17T14:15:00Z",
+      "mandiPriceRange": {
+        "min": 67000,
+        "max": 71000,
+        "modal": 68500
+      },
+      "description": "Compact power tiller for small and medium farms, suited for soil prep, intercultivation, and quick field turns.",
+      "benefits": [
+        "Fuel efficient",
+        "Compact turning radius",
+        "Useful for small farms"
+      ],
+      "qualityInfo": "Serviced machinery unit ready for field use.",
+      "grade": "Commercial",
+      "location": {
+        "lat": 15.8,
+        "lng": 78,
+        "city": "Kurnool",
+        "state": "Andhra Pradesh"
+      },
+      "deliveryOptions": [
+        "Bulk Freight",
+        "Pickup"
+      ],
+      "eta": "5-7 days",
+      "isOrganic": false
     }
   ],
   "listings": [],
@@ -713,6 +853,82 @@
     },
     {
       "token": "65cbc940-24ca-46a3-a8cc-0a66184ce6f2",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "fb659d54-5444-43df-a529-376f3b797e16",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "573dbdb8-8677-47ba-b6e8-f11f19da74f6",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "b7437813-f9ab-446c-a173-aed2bb0e917a",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "513af3db-5b64-429c-8177-d2db2d2f9efb",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "398aa78e-ca87-4b23-8863-533704d93e1e",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "5b25dc76-929d-4438-ba0b-0b2d249250f0",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "b5d467e5-8a0a-40cf-9610-988bae70be55",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "2f5620ca-eb78-42b6-b3c3-b7fc241604a0",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "1dff5992-31a5-4a4a-9cf1-38371bee4977",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "bf7e27af-b24b-4c4f-96e5-abdf2aec1e0a",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "26450c6f-fe77-4af4-bbdc-d22fb7df1aa2",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "d977f4cd-58ca-411a-9377-ef7817c11f93",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "f6758130-ae23-4fa1-acf3-31daf6faf794",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "f2a0ec67-57aa-40f4-8219-7f46375ef00d",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "c9cb6093-dee3-498e-9391-5841716b0fa7",
+      "userId": "ca8dcb1b-eb6c-4cf2-92a9-75b47bb5a6b6"
+    },
+    {
+      "token": "38f4923d-da9f-4c38-9bf7-d308e731f7db",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "484c6d97-a450-46fd-b773-f6c2a7a50a65",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "b90ab196-d738-4a2a-9aa3-a95ce63531cf",
+      "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
+    },
+    {
+      "token": "a790819a-5233-43e4-8586-d2d7d7b79100",
       "userId": "0eeda78d-bf22-4463-b997-794f21b3142f"
     }
   ],
@@ -819,9 +1035,11 @@
       "content": "hi",
       "mediaAssets": [],
       "createdAt": "2026-03-19T15:23:22.448Z",
-      "likes": 0,
+      "likes": 1,
       "shareCount": 0,
-      "likedBy": [],
+      "likedBy": [
+        "0eeda78d-bf22-4463-b997-794f21b3142f"
+      ],
       "replies": []
     }
   ],

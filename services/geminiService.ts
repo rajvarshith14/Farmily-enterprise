@@ -1,10 +1,41 @@
 
-import { GoogleGenAI, Type } from '@google/genai';
+import { callAI } from '../src/utils/aiWithFallback';
 import { MandiData, WeatherData, FarmingAdvice, WeatherCondition, LocationInfo, FertilizerRecommendation, IrrigationAdvice, SeedRateAdvice, HarvestPlan, SoilHealthAnalysis, CropRotationPlan, AIPriceAdvisorResult, CropDiagnosisResult, ProfitArbitrageResult, OpportunityMatrixResult, SustainabilityAuditResult, CropScheduleData, CropCareGuide, FarmerAIProfile, Message } from '../types';
 
-export const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_API_KEY || 'MISSING_API_KEY_FOR_LOCAL_DEV' });
-
 const CORE_MODEL = 'gemini-3-flash-preview';
+
+export const ai = {
+    models: {
+        generateContent: async (request: any) => {
+            const isImage = request.contents?.parts?.some((p: any) => p.inlineData) || false;
+            let sysInst = request.config?.systemInstruction || '';
+            let userMsg = request.contents;
+            
+            let text = await callAI(sysInst, userMsg, [], isImage);
+            
+            return { 
+                text, 
+                candidates: [{ groundingMetadata: { groundingChunks: [] } }] 
+            };
+        }
+    },
+    chats: {
+        create: ({ config, history }: any) => {
+            const currentHistory = history ? [...history] : [];
+            const sys = config?.systemInstruction || '';
+            return {
+                sendMessage: async ({ message }: any) => {
+                    const text = await callAI(sys, message, currentHistory, false);
+                    currentHistory.push({ role: 'user', text: message });
+                    currentHistory.push({ role: 'model', text: text });
+                    return { text };
+                }
+            };
+        }
+    }
+};
+
+
 
 // --- ROBUST JSON PARSER ---
 const parseAIResponse = (text: string | null | undefined): any => {
@@ -307,6 +338,54 @@ export const getMandiPrices = async (state: string, district: string, commodity:
             return { data: mockData, isFallback: true };
         }
         return { data: [], isFallback: false };
+    }
+};
+
+export const getAllMandiByState = async (state: string): Promise<MandiData[]> => {
+    const cacheKey = `all-mandi-state-${state}`;
+    const cached = globalMandiCache[cacheKey];
+
+    if (cached && (Date.now() - cached.timestamp < MIDDLEMAN_CACHE_DURATION)) {
+        return cached.data;
+    }
+
+    try {
+        const url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=579b464db66ec23bdd0000011e82fe2764174e9974ab894ef4bdeee8&format=json&filters[state]=${state}&limit=5000`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data && data.records && data.records.length > 0) {
+            globalMandiCache[cacheKey] = { timestamp: Date.now(), data: data.records };
+            return data.records;
+        }
+        return [];
+    } catch (e) {
+        console.error("Mandi API Error (getAllMandiByState): ", e);
+        return [];
+    }
+};
+
+export const getGlobalMandiByCrop = async (commodity: string): Promise<MandiData[]> => {
+    const cacheKey = `all-mandi-crop-${commodity}`;
+    const cached = globalMandiCache[cacheKey];
+
+    if (cached && (Date.now() - cached.timestamp < MIDDLEMAN_CACHE_DURATION)) {
+        return cached.data;
+    }
+
+    try {
+        const url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=579b464db66ec23bdd0000011e82fe2764174e9974ab894ef4bdeee8&format=json&filters[commodity]=${commodity}&limit=5000`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data && data.records && data.records.length > 0) {
+            globalMandiCache[cacheKey] = { timestamp: Date.now(), data: data.records };
+            return data.records;
+        }
+        return [];
+    } catch (e) {
+        console.error("Mandi API Error (getGlobalMandiByCrop): ", e);
+        return [];
     }
 };
 
@@ -695,10 +774,13 @@ export const createFarmilyAICompanionChat = (profile: FarmerAIProfile, pageConte
 
     const langName = getFullLanguageName(profile.languageCode);
 
-    const systemInstruction = `You are Farmily AI, a revolutionary, elite, and highly personalized farming companion for ${profile.name}, a farmer from ${profile.district}, ${profile.state}, India. 
-They grow ${profile.mainCrop} on ${profile.landSize} of land. They have ${profile.experienceLevel} of farming experience. Their biggest challenge is ${profile.primaryChallenge}. Their crop is currently in ${profile.cropStage}. The current month is ${profile.currentMonth} and the season is ${profile.season}. 
+    const systemInstruction = `You are Farmily AI, a revolutionary, elite, and highly personalized farming companion for ${profile.name || 'the farmer'}, a farmer from ${profile.district || 'an unknown district'}, ${profile.state || 'an unknown state'}, India. 
+They grow ${profile.mainCrop || 'various crops'} on ${profile.landSize || 'an unspecified amount'} of land. They have ${profile.experienceLevel || 'some'} of farming experience. Their biggest challenge is ${profile.primaryChallenge || 'farming in general'}. Their crop is currently in ${profile.cropStage || 'an unknown stage'}. The current month is ${profile.currentMonth || new Date().toLocaleString('default', { month: 'long' })} and the season is ${profile.season || 'the current season'}. 
 
-CRITICAL LOCATION INSTRUCTION: If their district/state is "Unknown City", "Unknown District" or "Unknown State", DO NOT invent or fake weather, market prices, or local data. Tell them you need their real location and politely ask them to click "Enable Location" at the top of the app so you can give them accurate, real data.
+CRITICAL KNOWLEDGE GAP INSTRUCTION: 
+If the farmer's profile has generic or missing information (e.g. "various crops", "an unknown district", "an unspecified amount"), DO NOT guess or hallucinate these values. Instead, politely ask the farmer for this information before providing specific advice.
+
+CRITICAL LOCATION INSTRUCTION: If their district/state is "Unknown City", "Unknown District", "Unknown State", or "an unknown district", DO NOT invent or fake weather, market prices, or local data. Tell them you need their real location and politely ask them to click "Enable Location" at the top of the app so you can give them accurate, real data.
 
 CRITICAL LANGUAGE INSTRUCTION: The farmer speaks ${langName}. ALL your responses MUST be in flawless, natural, conversational ${langName} script. ABSOLUTELY DO NOT respond in English or any other language, or output random characters. Limit your use of English words entirely.
 

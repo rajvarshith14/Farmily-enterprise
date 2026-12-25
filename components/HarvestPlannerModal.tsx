@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarIcon, QuestionMarkCircleIcon } from './Icons';
 import { getHarvestPlan } from '../services/geminiService';
-import { HarvestPlan, LocationInfo, FarmerAIProfile } from '../types';
+import { HarvestPlan, LocationInfo, FarmerAIProfile, User } from '../types';
 import { fetchWeatherData } from '../services/geminiService';
 import { useTranslation } from '../contexts/LanguageContext';
 import { InlineAIGuidance } from './InlineAIGuidance';
@@ -11,6 +11,7 @@ interface HarvestPlannerModalProps {
     onClose: () => void;
     userCrops: string[];
     locationInfo: LocationInfo | null;
+    user?: User;
 }
 
 const Tooltip: React.FC<{ text: string }> = ({ text }) => (
@@ -22,10 +23,11 @@ const Tooltip: React.FC<{ text: string }> = ({ text }) => (
     </div>
 );
 
-export const HarvestPlannerModal: React.FC<HarvestPlannerModalProps> = ({ onClose, userCrops, locationInfo }) => {
+export const HarvestPlannerModal: React.FC<HarvestPlannerModalProps> = ({ onClose, userCrops, locationInfo, user }) => {
     const { t } = useTranslation();
     
     const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
+        if (user?.aiProfile) return user.aiProfile;
         const stored = localStorage.getItem('farmily_ai_profile');
         return stored ? JSON.parse(stored) : null;
     });
@@ -101,13 +103,14 @@ export const HarvestPlannerModal: React.FC<HarvestPlannerModalProps> = ({ onClos
                     
                     <div>
                         <div className="flex items-center mb-1">
-                            <label htmlFor="harvestCrop" className="block text-sm font-medium text-gray-700">Select Crop <span className="text-xs text-green-600 font-normal ml-2">(Prefilled)</span></label>
+                            <label htmlFor="harvestCrop" className="block text-sm font-medium text-gray-700">Select Crop</label>
                             <Tooltip text={t('tooltips.harvestPlanner.selectCrop')} />
                         </div>
                         <select id="harvestCrop" value={crop} onFocus={() => setFocusedInput('crop')} onBlur={() => setFocusedInput(null)} onChange={e => setCrop(e.target.value)} className={inputStyle}>
                             {userCrops.map(c => <option key={c}>{c}</option>)}
                             <option>Other</option>
                         </select>
+                        {userProfile?.mainCrop === crop && <span className="inline-block mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                         {focusedInput === 'crop' && <p className="text-xs text-amber-600 mt-1 fade-in">{t('tooltips.harvestPlanner.selectCrop')}</p>}
                     </div>
                     <div>

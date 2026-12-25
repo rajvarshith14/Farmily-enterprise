@@ -1,45 +1,33 @@
 
 import React from 'react';
+import { IndianRupee, Leaf, Landmark, CloudSun, Store, ArrowRightLeft, FlaskConical, Calculator, Droplets, Scale, Layers, Repeat } from 'lucide-react';
 
 type IconProps = { className?: string };
 
 // New icon: Rupee symbol in a circle, signifying financial advice.
 export const AIPriceAdvisorIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M15 8.25H9m6 3H9m3 6l-3-3h1.5a3 3 0 100-6M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-  </svg>
+  <IndianRupee {...props} />
 );
 
 // Replaced the abstract icon with a clearer representation: a leaf containing a medical plus sign.
 export const CropDoctorIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 21.75c-2.83 0-5.46-.88-7.62-2.39C7.4 17.5 9.53 16.5 12 16.5s4.6.99 7.62 2.86c-2.16 1.51-4.79 2.39-7.62 2.39z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 2.25c4.83 0 8.75 3.92 8.75 8.75a8.71 8.71 0 01-1.22 4.38" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 2.25C7.17 2.25 3.25 6.17 3.25 11a8.71 8.71 0 001.22 4.38" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8.25v6m-3-3h6" />
-  </svg>
+  <Leaf {...props} />
 );
 
 
 // Unchanged icon as requested
 export const GovtSchemesIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18" />
-  </svg>
+  <Landmark {...props} />
 );
 
 // Unchanged icon as requested
 export const WeatherIconTool: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.5 4.5 0 0 0 2.25 15Z" />
-  </svg>
+  <CloudSun {...props} />
 );
 
 // New icon: A storefront, symbolizing "mandi".
 export const MandiPricesIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H19.5m-11.856-8.25H12a2.25 2.25 0 0 1-2.25-2.25V6.75m0 0H6.75a2.25 2.25 0 0 0-2.25 2.25v2.25A2.25 2.25 0 0 0 6.75 13.5h.041c.712 0 1.341-.44 1.583-1.106l.325-1.127A.75.75 0 0 1 9.42 10.5H10.5a.75.75 0 0 1 .721.54l.325 1.126c.243.666.872 1.106 1.584 1.106h.041a2.25 2.25 0 0 0 2.25-2.25V6.75m0 0h3.193c.961 0 1.792.64 2.016 1.579L21 10.5v1.5a2.25 2.25 0 0 1-2.25 2.25h-.041c-.712 0-1.341-.44-1.583-1.106l-.325-1.127A.75.75 0 0 0 16.08 11.25H15m0-4.5H9m-3 0H2.807c-.961 0-1.792.64-2.016 1.579L.392 10.5v1.5A2.25 2.25 0 0 0 2.642 14.25h.041c.712 0 1.341-.44 1.583-1.106l.325-1.127A.75.75 0 0 1 4.92 11.25H6m0-4.5h3" />
-  </svg>
+  <Store {...props} />
 );
 
 // Updated icon: A plant representing crop care.
@@ -51,9 +39,7 @@ export const CropCareIcon: React.FC<IconProps> = (props) => (
 
 // Updated icon: A calculator for fertilizer calculation.
 export const FertilizerCalcIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 15.75h.008v.008h-.008v-.008zm0-3h.008v.008h-.008v-.008zm-3.75 3h.008v.008h-.008v-.008zm0-3h.008v.008h-.008v-.008zm-3.75 3h.008v.008h-.008v-.008zm0-3h.008v.008h-.008v-.008zm7.5-3h.008v.008h-.008v-.008zm-3.75 0h.008v.008h-.008v-.008zm-3.75 0h.008v.008h-.008v-.008zm9.75-5.25v13.5A2.25 2.25 0 0115.75 21h-7.5A2.25 2.25 0 016 18.75V5.25A2.25 2.25 0 018.25 3h7.5A2.25 2.25 0 0118 5.25z" />
-  </svg>
+  <FlaskConical {...props} />
 );
 
 // New icon: A 2x2 grid, a common UI pattern for "more" options.
@@ -316,36 +302,23 @@ export const PlusCircleIcon: React.FC<IconProps> = (props) => (
 
 // --- ICONS FOR MORE TOOLS MODAL ---
 export const LoanCalculatorIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M15 8.25H9m6 3H9m3 6l-3-3h1.5a3 3 0 1 0 0-6H9" />
-  </svg>
+  <Calculator {...props} />
 );
 
 export const IrrigationPlannerIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9 9 0 0 1-7.78-13.22C5.357 5.7 7.9 4.5 10.5 4.5c2.6 0 5.143 1.2 6.28 3.28A9 9 0 0 1 12 21Z" />
-  </svg>
+  <Droplets {...props} />
 );
 
 export const SeedRateCalculatorIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 21.75V3M3.25 12a8.985 8.985 0 0 1 17.5 0M3.25 12c0 2.485 1.006 4.73 2.66 6.34" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M20.75 12c0 2.485-1.006 4.73-2.66 6.34" />
-  </svg>
+  <Scale {...props} />
 );
 
 export const SoilHealthTrackerIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21V9.75A2.25 2.25 0 0 1 9.75 7.5h4.5A2.25 2.25 0 0 1 16.5 9.75V21" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6 21h12M7.5 7.5V5.25A2.25 2.25 0 0 1 9.75 3h4.5A2.25 2.25 0 0 1 16.5 5.25V7.5" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 15h3" />
-  </svg>
+  <Layers {...props} />
 );
 
 export const CropRotationPlannerIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0 0 11.667 0l3.181-3.183m-4.991-2.691v4.992h-4.992m0 0l-3.181-3.183a8.25 8.25 0 0 1 11.667 0l3.181 3.183" />
-  </svg>
+  <Repeat {...props} />
 );
 
 export const NewspaperIcon: React.FC<IconProps> = (props) => (
@@ -431,9 +404,7 @@ export const BellIcon: React.FC<IconProps> = (props) => (
 );
 
 export const ShieldCheckIcon: React.FC<IconProps> = (props) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.286zm-3 13.036h.008v.008H9v-.008z" />
-  </svg>
+  <ArrowRightLeft {...props} />
 );
 
 export const LanguageIcon: React.FC<IconProps> = (props) => (

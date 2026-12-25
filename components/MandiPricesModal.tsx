@@ -1,490 +1,454 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import Chart from 'chart.js/auto';
-import { MandiData, LocationInfo, FarmerAIProfile } from '../types';
-import { MandiPricesIcon, ChartLineIcon } from './Icons';
-import { fetchInitialDataForFilters, getMandiPrices } from '../services/geminiService';
+import React, { useState, useEffect, useMemo } from 'react';
+import { MandiData, LocationInfo, User } from '../types';
+import { MandiPricesIcon, LocationIcon } from './Icons';
+import { getAllMandiByState, getGlobalMandiByCrop } from '../services/geminiService';
 import { useTranslation } from '../contexts/LanguageContext';
-import { InlineAIGuidance } from './InlineAIGuidance';
-import { TutorialOverlay } from './tutorial/TutorialOverlay';
-
-const InfoIcon: React.FC<{ className?: string }> = (props) => (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
-    </svg>
-);
-
-// Global cache for mandi data (valid for 15 minutes)
-const globalMandiCache: Record<string, { timestamp: number, data: MandiData[] }> = {};
 
 export const MandiPricesModal: React.FC<{
     onClose: () => void;
-    onNavigate?: (tab: string) => void;
-    onOpenTool?: (tool: string) => void;
     locationInfo?: LocationInfo | null;
-}> = ({ onClose, onNavigate, onOpenTool, locationInfo }) => {
+    user?: User;
+}> = ({ onClose, locationInfo, user }) => {
     const { t } = useTranslation();
-    const [states, setStates] = useState<string[]>([]);
-    const [districtsByState, setDistrictsByState] = useState<Record<string, string[]>>({});
+    const userState = locationInfo?.state || '';
+    const userDistrict = locationInfo?.city || '';
 
-    const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
-        const stored = localStorage.getItem('farmily_ai_profile');
-        return stored ? JSON.parse(stored) : null;
-    });
+    const [activeMode, setActiveMode] = useState<'district' | 'mandi' | 'crop' | 'search'>('district');
 
-    // Default location based on GPS
-    const [selectedState, setSelectedState] = useState(locationInfo?.state && locationInfo.state !== 'Unknown' ? locationInfo.state : '');
-    const [selectedDistrict, setSelectedDistrict] = useState(locationInfo?.city && locationInfo.city !== 'Location Not Found' ? locationInfo.city : '');
-    const [selectedCommodity, setSelectedCommodity] = useState('Tomato');
-
-    useEffect(() => {
-        if (userProfile && userProfile.mainCrop) {
-            setSelectedCommodity(userProfile.mainCrop);
-        }
-    }, [userProfile]);
-
-    // UI states
     const [mandiData, setMandiData] = useState<MandiData[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [lastFetched, setLastFetched] = useState<number | null>(null);
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [forceReplayTutorial, setForceReplayTutorial] = useState(false);
 
-    // Detail Pane
-    const [selectedMandi, setSelectedMandi] = useState<MandiData | null>(null);
-    const [netRevenueTransport, setNetRevenueTransport] = useState(false);
-    const chartRef = useRef<HTMLCanvasElement>(null);
-    const chartInstance = useRef<Chart | null>(null);
+    const [allStates, setAllStates] = useState<string[]>([]);
+    const [selectedState, setSelectedState] = useState(userState);
+    const [expandedDistrict, setExpandedDistrict] = useState<string | null>(null);
+    const [expandedMandi, setExpandedMandi] = useState<string | null>(null);
+    const [selectedCrop, setSelectedCrop] = useState<string>('');
+    const [searchQuery, setSearchQuery] = useState<string>('');
+    const [sortByPrice, setSortByPrice] = useState<'none' | 'low' | 'high'>('none');
 
-    // Initial Filter Load
     useEffect(() => {
-        const loadFilters = async () => {
+        const fetchValidStates = async () => {
+             try {
+                 const url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=579b464db66ec23bdd0000011e82fe2764174e9974ab894ef4bdeee8&format=json&limit=5000`;
+                 const response = await fetch(url);
+                 const data = await response.json();
+                 if (data && data.records) {
+                     const uniqueStates = Array.from(new Set(data.records.map((r: any) => r.state)));
+                     setAllStates(uniqueStates as string[]);
+                     if (userState && uniqueStates.includes(userState)) {
+                         setSelectedState(userState);
+                     } else if (uniqueStates.length > 0) {
+                         setSelectedState(uniqueStates[0] as string);
+                     }
+                 }
+             } catch (e) {
+                 console.error("Failed to fetch universal states", e);
+             }
+        };
+        fetchValidStates();
+    }, [userState]);
+
+    useEffect(() => {
+        if (activeMode === 'search') return;
+        if (!selectedState) return;
+
+        const fetchData = async () => {
+            setIsLoading(true);
+            setError(null);
             try {
-                const { states, districtsByState } = await fetchInitialDataForFilters();
-                setStates(states);
-                setDistrictsByState(districtsByState);
-            } catch (err) {
-                console.error("Failed to load initial mandi filters", err);
-            }
-        };
-        loadFilters();
-    }, []);
-
-    // Initial Fetch for Top Results
-    useEffect(() => {
-        handleFetchPrices();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    const handleFetchPrices = async () => {
-        if (!selectedState || !selectedDistrict || !selectedCommodity) return;
-
-        const cacheKey = `${selectedState}-${selectedDistrict}-${selectedCommodity}`;
-        const cached = globalMandiCache[cacheKey];
-
-        setError(null);
-        setIsLoading(true);
-        setSelectedMandi(null); // hide pane if fetching new data
-
-        // Use cache if under 15 minutes
-        if (cached && (Date.now() - cached.timestamp < 15 * 60 * 1000)) {
-            setMandiData(cached.data);
-            setLastFetched(cached.timestamp);
-            setIsLoading(false);
-            if (!isExpanded && cached.data.length > 0) setIsExpanded(true);
-            return;
-        }
-
-        try {
-            const { data, isFallback } = await getMandiPrices(selectedState, selectedDistrict, selectedCommodity);
-            if (!data || data.length === 0) {
-                setError('No live data available for this market. Showing estimated values.');
-                // Create mock fallback data if API returns empty
-                const fallbackData: MandiData[] = [{
-                    commodity: selectedCommodity,
-                    state: selectedState,
-                    district: selectedDistrict,
-                    market: `${selectedDistrict} Main Market`,
-                    variety: 'Standard',
-                    min_price: "2400",
-                    max_price: "3200",
-                    modal_price: "2800"
-                }];
-                setMandiData(fallbackData);
-                setLastFetched(Date.now() - (60 * 60 * 1000 * 2)); // 2 hours old
-                setIsExpanded(true);
-            } else {
-                setMandiData(data);
-                const now = Date.now();
-                setLastFetched(now);
-                globalMandiCache[cacheKey] = { timestamp: now, data };
-                if (!isExpanded) setIsExpanded(true);
-            }
-        } catch (err) {
-            setError('Could not connect to agricultural data source. Showing stale cache data if available.');
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    // Auto-update cache age display
-    const [timeSinceUpdate, setTimeSinceUpdate] = useState('');
-    useEffect(() => {
-        const updateAge = () => {
-            if (!lastFetched) return;
-            const mins = Math.floor((Date.now() - lastFetched) / 60000);
-            if (mins < 1) setTimeSinceUpdate('Just now');
-            else if (mins < 60) setTimeSinceUpdate(`${mins}m ago`);
-            else setTimeSinceUpdate(`${Math.floor(mins / 60)}h ${mins % 60}m ago`);
-        };
-        updateAge();
-        const interval = setInterval(updateAge, 60000);
-        return () => clearInterval(interval);
-    }, [lastFetched]);
-
-    // Handle Sparkline Rendering in Detail Pane
-    useEffect(() => {
-        if (selectedMandi && chartRef.current) {
-            if (chartInstance.current) {
-                chartInstance.current.destroy();
-            }
-
-            const ctx = chartRef.current.getContext('2d');
-            if (!ctx) return;
-
-            // Mock historical data converging on the current modal price
-            const basePrice = parseInt(selectedMandi.modal_price) || 2800;
-            const labels = ['6d ago', '5d ago', '4d ago', '3d ago', '2d ago', 'Yesterday', 'Today'];
-            const histData = [
-                basePrice * 0.9, basePrice * 0.92, basePrice * 0.98,
-                basePrice * 0.95, basePrice * 1.02, basePrice * 0.99, basePrice
-            ];
-
-            chartInstance.current = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [{
-                        label: 'Modal Price (₹)',
-                        data: histData,
-                        borderColor: '#16a34a',
-                        backgroundColor: 'rgba(22, 163, 74, 0.1)',
-                        borderWidth: 2,
-                        tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: '#16a34a',
-                        pointRadius: 3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { display: false },
-                        y: { display: false, min: basePrice * 0.8 }
-                    }
+                const data = await getAllMandiByState(selectedState);
+                if (!data || data.length === 0) {
+                    setError(t('errors.mandiFetchFailed') || 'No fresh data available for this region.');
+                    setMandiData([]);
+                } else {
+                    setMandiData(data);
                 }
-            });
-        }
-        return () => {
-            if (chartInstance.current) chartInstance.current.destroy();
+            } catch (err) {
+                setError(t('errors.mandiFetchFailed') || 'Network error fetching data.');
+                setMandiData([]);
+            } finally {
+                setIsLoading(false);
+            }
         };
-    }, [selectedMandi]);
+        fetchData();
+    }, [selectedState, activeMode]);
 
-    const handleSellListing = () => {
-        if (!selectedMandi || !onNavigate) return;
-        // Pre-fill SellPage with selected mandi band
-        try {
-            const min = parseInt(selectedMandi.min_price) || 0;
-            const max = parseInt(selectedMandi.max_price) || 0;
-            // Quintal to Kg conversion if prices are extremely high
-            const factor = max > 1000 ? 100 : 1;
+    useEffect(() => {
+        if (activeMode !== 'search' || !searchQuery.trim()) return;
 
-            localStorage.setItem('farmilyPrefillSellMandi', JSON.stringify({
-                commodity: selectedCommodity.toLowerCase(),
-                min: min / factor,
-                max: max / factor,
-                unit: factor === 100 ? 'kg' : 'quintal', // Just an estimate, real unit should come from API
-                mandiName: selectedMandi.market,
-                timestamp: Date.now()
-            }));
-        } catch (e) { }
-        onNavigate('sell');
+        const fetchGlobalData = async () => {
+            setIsLoading(true);
+            setError(null);
+            try {
+                const data = await getGlobalMandiByCrop(searchQuery);
+                if (!data || data.length === 0) {
+                    setError('No price data found for this crop right now. Try again tomorrow as mandi data updates daily.');
+                    setMandiData([]);
+                } else {
+                    setMandiData(data);
+                }
+            } catch (err) {
+                setError('Network error fetching global crop data.');
+                setMandiData([]);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        const debounce = setTimeout(fetchGlobalData, 1000);
+        return () => clearTimeout(debounce);
+    }, [activeMode, searchQuery]);
+
+    useEffect(() => {
+        if (activeMode === 'crop' && selectedCrop) {
+            const hasData = mandiData.some(m => m.commodity.toLowerCase() === selectedCrop.toLowerCase());
+            if (!hasData) {
+                setSearchQuery(selectedCrop);
+                setActiveMode('search');
+            }
+        }
+    }, [selectedCrop, activeMode, mandiData]);
+
+    const getProximityScore = (state: string, district: string) => {
+        if (district.toLowerCase() === userDistrict.toLowerCase() && state.toLowerCase() === userState.toLowerCase()) return 0;
+        if (state.toLowerCase() === userState.toLowerCase()) return 1;
+        return 2;
     };
 
-    const isStale = lastFetched && Date.now() - lastFetched > (2 * 60 * 60 * 1000); // 2 hours old
+    const sortedMandis = useMemo(() => {
+        return [...mandiData].sort((a, b) => {
+            const scoreA = getProximityScore(a.state, a.district);
+            const scoreB = getProximityScore(b.state, b.district);
+            if (scoreA !== scoreB) return scoreA - scoreB;
+            if (a.district !== b.district) return a.district.localeCompare(b.district);
+            
+            if (sortByPrice !== 'none') {
+                const pA = parseFloat(a.modal_price) || 0;
+                const pB = parseFloat(b.modal_price) || 0;
+                if (pA !== pB) return sortByPrice === 'high' ? pB - pA : pA - pB;
+            }
+            return a.market.localeCompare(b.market);
+        });
+    }, [mandiData, userState, userDistrict, sortByPrice]);
+
+    const renderPriceCard = (item: MandiData) => (
+        <div key={`${item.market}-${item.commodity}`} className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm mb-2">
+            <div className="flex justify-between items-center mb-1">
+                <div>
+                     <span className="font-bold text-gray-800 text-sm">{item.commodity}</span>
+                     {item.variety && <span className="ml-2 text-[10px] text-gray-500 bg-gray-100 px-1 py-0.5 rounded">{item.variety}</span>}
+                </div>
+                <div className="text-[10px] text-gray-400 font-semibold">{item.arrival_date || 'Today'}</div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+                <div className="text-center rounded-lg bg-red-50 p-1.5 border border-red-100">
+                    <p className="text-[9px] text-red-600 font-bold uppercase">Min</p>
+                    <p className="text-xs font-black text-gray-800">₹{item.min_price}</p>
+                    <p className="text-[8px] text-gray-400">/ quintal</p>
+                </div>
+                <div className="text-center rounded-lg bg-green-50 p-1.5 border border-green-200 shadow-sm relative -top-1">
+                    <p className="text-[10px] text-green-700 font-bold uppercase">Modal</p>
+                    <p className="text-sm font-black text-green-700">₹{item.modal_price}</p>
+                    <p className="text-[8px] text-green-600">/ quintal</p>
+                </div>
+                <div className="text-center rounded-lg bg-blue-50 p-1.5 border border-blue-100">
+                    <p className="text-[9px] text-blue-600 font-bold uppercase">Max</p>
+                    <p className="text-xs font-black text-gray-800">₹{item.max_price}</p>
+                    <p className="text-[8px] text-gray-400">/ quintal</p>
+                </div>
+            </div>
+        </div>
+    );
+
+    const renderMode1 = () => {
+        const districtsMap = new Map<string, MandiData[]>();
+        sortedMandis.forEach(m => {
+            if (!districtsMap.has(m.district)) districtsMap.set(m.district, []);
+            districtsMap.get(m.district)!.push(m);
+        });
+        const validDistricts = Array.from(districtsMap.keys());
+
+        return (
+            <div className="space-y-4">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Select State</label>
+                    <select value={selectedState} onChange={e => { setSelectedState(e.target.value); setExpandedDistrict(null); }} className="w-full p-3 bg-gray-50 border-2 border-transparent focus:border-green-500 rounded-lg outline-none font-semibold text-gray-700">
+                        {allStates.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                </div>
+                
+                {validDistricts.length === 0 && !isLoading && !error && (
+                    <div className="text-center py-10 text-gray-400 text-sm font-bold">No district data found for {selectedState}.</div>
+                )}
+                
+                {validDistricts.map(district => {
+                    const dMandis = districtsMap.get(district)!;
+                    const mandiNames = Array.from(new Set(dMandis.map(m => m.market)));
+                    
+                    return (
+                    <div key={district} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-3">
+                        <button onClick={() => setExpandedDistrict(expandedDistrict === district ? null : district)} className="w-full text-left p-4 flex justify-between items-center hover:bg-gray-50 transition-colors">
+                            <div>
+                                <h3 className="font-bold text-gray-800">{district}</h3>
+                                <p className="text-xs text-green-600 font-semibold">{mandiNames.length} {mandiNames.length === 1 ? 'mandi' : 'mandis'}</p>
+                            </div>
+                            <span className="text-gray-400 font-bold">{expandedDistrict === district ? '−' : '+'}</span>
+                        </button>
+                        
+                        {expandedDistrict === district && (
+                            <div className="p-4 pt-0 bg-gray-50 border-t border-gray-100">
+                                {mandiNames.map(mandiName => {
+                                    const marketData = dMandis.filter(m => m.market === mandiName);
+                                    return (
+                                        <div key={mandiName} className="mt-3">
+                                            <h4 className="font-bold text-gray-700 text-sm mb-2">{mandiName}</h4>
+                                            {marketData.map(item => renderPriceCard(item))}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+                )})}
+            </div>
+        );
+    };
+
+    const renderMode2 = () => {
+        const uniqueMandisMap = new Map<string, MandiData[]>();
+        sortedMandis.forEach(m => {
+            const key = `${m.market}|${m.district}`;
+            if (!uniqueMandisMap.has(key)) uniqueMandisMap.set(key, []);
+            uniqueMandisMap.get(key)!.push(m);
+        });
+
+        const mandiKeys = Array.from(uniqueMandisMap.keys());
+
+        if (mandiKeys.length === 0 && !isLoading && !error) {
+            return <div className="text-center py-10 text-gray-400 text-sm font-bold">No active mandis found in your state.</div>;
+        }
+
+        return (
+            <div className="space-y-3">
+                {mandiKeys.map(key => {
+                    const [market, district] = key.split('|');
+                    const mData = uniqueMandisMap.get(key)!;
+                    
+                    return (
+                    <div key={key} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <button onClick={() => setExpandedMandi(expandedMandi === key ? null : key)} className="w-full text-left p-4 flex justify-between items-center hover:bg-gray-50 transition-colors">
+                            <div>
+                                <h3 className="font-bold text-gray-800 text-md">{market}</h3>
+                                <div className="text-xs flex items-center gap-2 mt-1">
+                                    <span className="text-gray-500 font-medium">{district}</span>
+                                    <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                    <span className="text-green-600 font-bold">{mData.length} crops</span>
+                                </div>
+                            </div>
+                            <span className="text-gray-400 font-bold">{expandedMandi === key ? '−' : '+'}</span>
+                        </button>
+
+                        {expandedMandi === key && (
+                            <div className="px-4 pb-4 pt-2 bg-gray-50 border-t border-gray-100">
+                                {mData.map(item => renderPriceCard(item))}
+                            </div>
+                        )}
+                    </div>
+                )})}
+            </div>
+        );
+    };
+
+    const renderMode3 = () => {
+        const currentCrops = Array.from(new Set(mandiData.map(m => m.commodity))).sort();
+        
+        let displayData = [];
+        if (selectedCrop) {
+            displayData = sortedMandis.filter(m => m.commodity.toLowerCase() === selectedCrop.toLowerCase());
+        } else if (currentCrops.length > 0) {
+            // Auto select first crop if none selected
+            setSelectedCrop(currentCrops[0]);
+        }
+
+        return (
+            <div className="space-y-4">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Select Crop in {selectedState}</label>
+                    <select value={selectedCrop} onChange={e => setSelectedCrop(e.target.value)} className="w-full p-3 bg-gray-50 border-2 border-transparent focus:border-green-500 rounded-lg outline-none font-semibold text-gray-700">
+                        {currentCrops.length === 0 && <option value="">No crops available</option>}
+                        {currentCrops.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                </div>
+
+                {!selectedCrop && !isLoading && !error && currentCrops.length === 0 && (
+                    <div className="text-center py-10 text-gray-400 text-sm font-bold">No crop data found for this state.</div>
+                )}
+                
+                {displayData.map(item => (
+                    <div key={`${item.market}-${item.district}`} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-3">
+                        <div className="flex justify-between items-start mb-3">
+                             <div>
+                                 <h3 className="font-bold text-gray-800 text-md">{item.market}</h3>
+                                 <p className="text-xs text-gray-500 font-medium">{item.district}</p>
+                             </div>
+                             <div className="text-[10px] text-gray-400 bg-gray-50 px-2 py-1 rounded font-bold border border-gray-100">
+                                 {item.arrival_date || 'Today'}
+                             </div>
+                        </div>
+                        {renderPriceCard(item)}
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
+    const renderMode4 = () => {
+        return (
+            <div className="space-y-4">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 sticky top-0 z-10">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Global Crop Search</label>
+                    <input 
+                        type="text" 
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                        placeholder="Search for any crop across India"
+                        className="w-full p-3 bg-gray-50 border-2 border-transparent focus:border-green-500 rounded-lg outline-none font-semibold text-gray-700" 
+                    />
+                </div>
+
+                {isLoading && (
+                    <div className="text-center py-10 text-gray-400 text-sm font-bold animate-pulse">Searching nationwide data...</div>
+                )}
+
+                {!isLoading && searchQuery && sortedMandis.length === 0 && !error && (
+                    <div className="text-center py-10 text-gray-400 text-sm font-bold">No national data found for "{searchQuery}".</div>
+                )}
+
+                {!isLoading && sortedMandis.map((item, idx) => (
+                    <div key={`${item.market}-${item.district}-${item.state}-${idx}`} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-3">
+                        <div className="flex justify-between items-start mb-3">
+                             <div>
+                                 <h3 className="font-bold text-gray-800 text-md">{item.market}</h3>
+                                 <div className="flex items-center gap-1.5 mt-1">
+                                    <span className="text-xs text-gray-500 font-medium">{item.district}</span>
+                                    <span className="text-[10px] text-gray-300">•</span>
+                                    <span className="text-xs text-green-600 font-bold">{item.state}</span>
+                                 </div>
+                             </div>
+                        </div>
+                        {renderPriceCard(item)}
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
+    const tabs = [
+        { id: 'district', label: 'Browse by District' },
+        { id: 'mandi', label: 'Browse by Mandi' },
+        { id: 'crop', label: 'Browse by Crop' },
+        { id: 'search', label: 'Search Any Crop' }
+    ];
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-0 md:p-4 fade-in">
-            <div className={`bg-white w-full max-w-4xl shadow-2xl flex flex-col md:rounded-2xl rounded-t-3xl transition-all duration-300 overflow-hidden relative ${isExpanded ? 'h-[90vh] md:max-h-[85vh]' : 'h-auto max-h-[80vh]'}`}>
-
+            <div className="bg-white w-full max-w-2xl shadow-2xl flex flex-col md:rounded-2xl rounded-t-3xl transition-all duration-300 overflow-hidden h-[90vh] md:max-h-[85vh]">
+                
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b bg-green-50 shrink-0">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-green-200 rounded-full flex items-center justify-center text-green-700">
-                            <MandiPricesIcon className="w-6 h-6" />
+                <div className="flex flex-col bg-green-50 shrink-0 border-b">
+                    <div className="flex items-center justify-between p-4 pb-2">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-green-200 rounded-full flex items-center justify-center text-green-700">
+                                <MandiPricesIcon className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h2 className="font-extrabold text-lg text-gray-800 leading-tight">Mandi Prices</h2>
+                                <p className="text-[10px] text-green-700 font-semibold flex items-center gap-1">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                                    Powered by Data.gov.in
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="font-extrabold text-lg text-gray-800 leading-tight">Mandi Prices</h2>
-                            <p className="text-xs text-green-700 font-semibold flex items-center gap-1">
-                                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                                Live Trading Data
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <button onClick={() => setIsExpanded(!isExpanded)} className="text-sm font-bold text-gray-500 hover:text-green-700 px-3 py-1.5 bg-white border border-gray-200 rounded-lg hidden md:block">
-                            {isExpanded ? 'Collapse' : 'Expand Panel'}
-                        </button>
-                        <button onClick={() => setForceReplayTutorial(prev => !prev)} className="text-[10px] underline text-gray-500 hover:text-green-800 hidden md:block">
-                            {t('tutorial.showMeAgain')}
-                        </button>
                         <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600 font-bold transition-colors">
                             &times;
                         </button>
                     </div>
+
+                    {/* Geolocation Chip */}
+                    {(userState || userDistrict) && (
+                        <div className="px-4 pb-3 flex items-center">
+                            <div className="inline-flex items-center gap-1.5 bg-green-100 border border-green-200 text-green-800 px-3 py-1.5 rounded-full shadow-sm">
+                                <LocationIcon className="w-3.5 h-3.5 opacity-80" />
+                                <span className="text-[10px] font-bold uppercase tracking-wider">{userDistrict}{userDistrict && userState ? ', ' : ''}{userState}</span>
+                                <span className="ml-1 text-[9px] bg-green-200 text-green-900 px-1.5 rounded font-black">NEAREST FIRST</span>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Tabs */}
+                    <div className="flex overflow-x-auto hide-scrollbar px-2 pb-0 bg-white shadow-inner pt-2">
+                        {tabs.map(tab => (
+                            <button 
+                                key={tab.id}
+                                onClick={() => setActiveMode(tab.id as any)}
+                                className={`whitespace-nowrap px-4 py-3 text-sm font-bold border-b-[3px] transition-colors ${activeMode === tab.id ? 'border-green-600 text-green-700' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                <div className="flex flex-1 overflow-hidden relative">
-                    <TutorialOverlay toolId="mandi-prices" forceReplay={forceReplayTutorial} />
-
-                    {/* Main List Section */}
-                    <div className={`flex flex-col h-full bg-gray-50 transition-all duration-300 ${selectedMandi ? 'w-full md:w-3/5' : 'w-full'}`}>
-                        {/* Filters */}
-                        <div className="p-4 bg-white border-b shadow-sm shrink-0 z-10 space-y-3">
-                            <InlineAIGuidance 
-                                toolName="Mandi Prices" 
-                                userProfile={userProfile} 
-                                validationError={error} 
-                                toolResult={mandiData.length > 0 ? mandiData[0] : null} 
-                                inputValues={{ selectedState, selectedDistrict, selectedCommodity }} 
-                            />
-                            <div className="flex flex-row md:flex-row gap-2">
-                                <select value={selectedState} onChange={(e) => { setSelectedState(e.target.value); setSelectedDistrict(''); }} className="flex-1 p-2 border-2 border-gray-100 bg-gray-50 rounded-xl text-sm font-medium focus:border-green-500 outline-none">
-                                    <option value="">State</option>
-                                    {states.map(s => <option key={s} value={s}>{s}</option>)}
-                                </select>
-                                <select value={selectedDistrict} onChange={(e) => setSelectedDistrict(e.target.value)} className="flex-1 p-2 border-2 border-gray-100 bg-gray-50 rounded-xl text-sm font-medium focus:border-green-500 outline-none" disabled={!selectedState}>
-                                    <option value="">District</option>
-                                    {(districtsByState[selectedState] || []).map(d => <option key={d} value={d}>{d}</option>)}
-                                </select>
-                                <select id="tutorial-mandi-crop" value={selectedCommodity} onChange={(e) => setSelectedCommodity(e.target.value)} className="flex-1 p-2 border-2 border-gray-100 bg-gray-50 rounded-xl text-sm font-medium focus:border-green-500 outline-none">
-                                    <optgroup label="Vegetables">
-                                        <option value="Tomato">Tomato</option>
-                                        <option value="Onion">Onion</option>
-                                        <option value="Potato">Potato</option>
-                                        <option value="Cabbage">Cabbage</option>
-                                    </optgroup>
-                                    <optgroup label="Fruits">
-                                        <option value="Apple">Apple</option>
-                                        <option value="Banana">Banana</option>
-                                        <option value="Mango">Mango</option>
-                                        <option value="Grapes">Grapes</option>
-                                    </optgroup>
-                                    <optgroup label="Grains & Cereals">
-                                        <option value="Wheat">Wheat</option>
-                                        <option value="Paddy (Dhan)">Paddy (Rice)</option>
-                                        <option value="Maize">Maize</option>
-                                        <option value="Bajra">Bajra</option>
-                                    </optgroup>
-                                    <optgroup label="Spices">
-                                        <option value="Garlic">Garlic</option>
-                                        <option value="Ginger">Ginger</option>
-                                        <option value="Turmeric">Turmeric</option>
-                                        <option value="Chilly Capsicum">Capsicum</option>
-                                    </optgroup>
-                                </select>
-                                <button id="tutorial-mandi-btn" onClick={handleFetchPrices} disabled={isLoading || !selectedState || !selectedDistrict || !selectedCommodity} className="bg-green-600 hover:bg-green-700 text-white font-bold p-2 px-4 rounded-xl disabled:opacity-50 transition-colors">
-                                    {isLoading ? '...' : 'Search'}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Top Summary / Errors */}
-                        {error && !isLoading && mandiData.length === 0 && (
-                            <div className="p-4 text-red-600 bg-red-50 text-sm font-medium text-center">{error}</div>
-                        )}
-
-                        {/* Main Content Area */}
-                        <div className="flex-1 overflow-y-auto p-4 relative">
-                            {isLoading && mandiData.length === 0 ? (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-gray-500">
-                                    <div className="w-10 h-10 border-4 border-green-200 border-t-green-600 rounded-full animate-spin mb-3"></div>
-                                    <p className="font-bold text-gray-600">Connecting to Agmarknet...</p>
-                                    <p className="text-xs mt-1">Fetching live commodity rates for {selectedCommodity}</p>
-                                </div>
-                            ) : mandiData.length > 0 ? (
-                                <div className="space-y-4">
-                                    {/* Nearest Summary Card (Compact view) */}
-                                    <div id="tutorial-mandi-result" className="bg-white border rounded-2xl p-4 shadow-sm relative overflow-hidden">
-                                        <div className="flex justify-between items-start mb-3">
-                                            <div>
-                                                <h3 className="font-bold text-gray-800 text-lg flex items-center">
-                                                    {mandiData[0].market} Mandi
-                                                </h3>
-                                                <div className="flex items-center mt-1">
-                                                    <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-md inline-block mr-2 uppercase tracking-wide">
-                                                        {selectedCommodity}
-                                                    </span>
-                                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isStale ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
-                                                        {isStale ? 'Stale Data' : `Live: ${timeSinceUpdate}`}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-sm font-bold text-gray-500">Modal Price</p>
-                                                <p className="text-2xl font-black text-green-600">₹{mandiData[0].modal_price}</p>
-                                            </div>
-                                        </div>
-                                        <div className="w-full h-2 bg-gray-100 rounded-full mt-4 flex overflow-hidden relative">
-                                            <div className="absolute left-0 bottom-3 text-[10px] font-bold text-gray-400">Min: ₹{mandiData[0].min_price}</div>
-                                            <div className="absolute right-0 bottom-3 text-[10px] font-bold text-gray-400">Max: ₹{mandiData[0].max_price}</div>
-                                            <div className="h-full bg-green-500" style={{ width: '40%', alignSelf: 'center', marginLeft: '30%' }}></div>
-                                        </div>
-                                    </div>
-
-                                    {/* Data Source Badge */}
-                                    <div className="flex justify-end gap-2 text-[10px] font-bold text-gray-400 items-center">
-                                        <span>Source: data.gov.in / Agmarknet</span>
-                                        <span>•</span>
-                                        <button onClick={handleFetchPrices} className="text-blue-500 hover:text-blue-700 flex items-center gap-1">Update Now</button>
-                                    </div>
-
-                                    {/* Table View */}
-                                    {isExpanded && (
-                                        <div className="bg-white border rounded-2xl shadow-sm overflow-hidden">
-                                            <table className="w-full text-sm text-left">
-                                                <thead className="text-xs text-gray-500 bg-gray-50 border-b uppercase font-bold">
-                                                    <tr>
-                                                        <th className="px-4 py-3">Market</th>
-                                                        <th className="px-4 py-3 text-right">Min</th>
-                                                        <th className="px-4 py-3 text-right">Modal</th>
-                                                        <th className="px-4 py-3 text-right">Max</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {mandiData.map((item, idx) => (
-                                                        <tr key={idx} onClick={() => setSelectedMandi(item)} className={`border-b hover:bg-green-50/50 cursor-pointer transition-colors ${selectedMandi?.market === item.market ? 'bg-green-50 border-l-4 border-l-green-500' : ''}`}>
-                                                            <td className="px-4 py-3 font-semibold text-gray-800">{item.market}</td>
-                                                            <td className="px-4 py-3 text-right text-gray-500">₹{item.min_price}</td>
-                                                            <td className="px-4 py-3 text-right font-black text-green-700">₹{item.modal_price}</td>
-                                                            <td className="px-4 py-3 text-right text-gray-500">₹{item.max_price}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    )}
-                                </div>
-                            ) : null}
-                        </div>
+                {/* Sub-toolbar (Sorting) */}
+                {mandiData.length > 0 && activeMode !== 'district' && (
+                    <div className="px-4 py-3 bg-gray-50 flex justify-end border-b shrink-0 gap-2 items-center">
+                        <span className="text-[10px] font-bold text-gray-400">SORT:</span>
+                        <select 
+                            value={sortByPrice} 
+                            onChange={(e) => setSortByPrice(e.target.value as any)}
+                            className="text-xs bg-white border border-gray-200 rounded px-2 py-1 outline-none font-semibold text-gray-600"
+                        >
+                            <option value="none">Proximity Only</option>
+                            <option value="high">Price: High to Low</option>
+                            <option value="low">Price: Low to High</option>
+                        </select>
                     </div>
+                )}
 
-                    {/* Sliding Detail Pane */}
-                    <div className={`absolute md:relative top-0 right-0 h-full bg-white border-l shadow-[-10px_0_20px_rgba(0,0,0,0.05)] flex flex-col transition-transform duration-300 z-20 w-full md:w-2/5 ${selectedMandi ? 'translate-x-0' : 'translate-x-full hidden md:flex'}`}>
-                        {selectedMandi ? (
-                            <>
-                                <div className="p-4 border-b bg-gray-50 flex items-center justify-between shrink-0">
-                                    <div>
-                                        <h3 className="font-bold text-lg text-gray-800 leading-none">{selectedMandi.market}</h3>
-                                        <span className="text-xs font-semibold text-gray-500 uppercase">{selectedCommodity} Analysis</span>
-                                    </div>
-                                    <button onClick={() => setSelectedMandi(null)} className="p-2 md:hidden text-gray-500 bg-white rounded-full shadow-sm hover:text-red-500">&times;</button>
-                                </div>
+                {/* Content Area */}
+                <div className="flex-1 overflow-y-auto p-4 bg-gray-50 relative">
+                    {/* Error */}
+                    {error && (
+                        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-center mb-4 text-red-700 text-sm font-semibold flex flex-col items-center gap-2">
+                            <span>{error}</span>
+                            <button onClick={onClose} className="px-3 py-1 bg-white border border-red-200 rounded text-xs hover:bg-red-100 transition">Close</button>
+                        </div>
+                    )}
+                    
+                    {/* Loading Indicator */}
+                    {isLoading && mandiData.length === 0 && !error && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-gray-500 bg-gray-50 z-10">
+                            <div className="w-10 h-10 border-4 border-green-200 border-t-green-600 rounded-full animate-spin mb-3"></div>
+                            <p className="font-bold text-gray-600">Fetching live market data...</p>
+                        </div>
+                    )}
 
-                                <div className="flex-1 overflow-y-auto p-5">
-                                    {/* Price Band Block */}
-                                    <div className="grid grid-cols-3 gap-2 mb-6">
-                                        <div className="bg-gray-50 p-3 rounded-xl border border-gray-100 text-center">
-                                            <p className="text-[10px] uppercase font-bold text-gray-500">Min Rate</p>
-                                            <p className="font-bold text-gray-800">₹{selectedMandi.min_price}</p>
-                                        </div>
-                                        <div className="bg-green-50 p-3 rounded-xl border border-green-200 text-center shadow-inner">
-                                            <p className="text-[10px] uppercase font-bold text-green-700">Modal Rate</p>
-                                            <p className="font-black text-green-600 text-lg">₹{selectedMandi.modal_price}</p>
-                                        </div>
-                                        <div className="bg-gray-50 p-3 rounded-xl border border-gray-100 text-center">
-                                            <p className="text-[10px] uppercase font-bold text-gray-500">Max Rate</p>
-                                            <p className="font-bold text-gray-800">₹{selectedMandi.max_price}</p>
-                                        </div>
-                                    </div>
-
-                                    {/* Historical Sparkline */}
-                                    <div className="mb-6">
-                                        <h4 className="text-sm font-bold text-gray-800 mb-2 flex items-center justify-between">
-                                            <span>7-Day Price Trend</span>
-                                            <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+2.4%</span>
-                                        </h4>
-                                        <div className="h-32 w-full bg-white border rounded-xl p-2 relative">
-                                            <canvas ref={chartRef}></canvas>
-                                        </div>
-                                    </div>
-
-                                    {/* Transport Estimate Toggle */}
-                                    <div className="mb-6 bg-slate-50 border rounded-xl overflow-hidden">
-                                        <button onClick={() => setNetRevenueTransport(!netRevenueTransport)} className="w-full flex items-center justify-between p-3 font-bold text-sm text-slate-700 hover:bg-slate-100">
-                                            <span>Calculate Net Revenue (post-transport)</span>
-                                            <span className={`transform transition-transform ${netRevenueTransport ? 'rotate-180' : ''}`}>▼</span>
-                                        </button>
-                                        {netRevenueTransport && (
-                                            <div className="p-3 pt-0 text-sm">
-                                                <div className="flex justify-between py-1 text-slate-500"><span>Est. Distance</span><span>~45 km</span></div>
-                                                <div className="flex justify-between py-1 text-slate-500"><span>Est. Transport Cost</span><span className="text-red-500">-₹200/q</span></div>
-                                                <div className="h-px bg-slate-200 my-1"></div>
-                                                <div className="flex justify-between py-1 font-bold text-slate-800"><span>Effective Modal</span><span className="text-green-600">₹{parseInt(selectedMandi.modal_price) - 200}</span></div>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Stale Info Alert */}
-                                    {isStale && (
-                                        <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl mb-6 text-xs flex items-start gap-2">
-                                            <InfoIcon className="w-4 h-4 mt-0.5 shrink-0" />
-                                            <div>
-                                                <strong className="block mb-0.5">Data is stale</strong>
-                                                This info was updated more than 2 hours ago. We require confirmation before listed use.
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Action Bottom Bar */}
-                                <div className="p-4 border-t bg-white shrink-0 space-y-3">
-                                    <button onClick={handleSellListing} className="w-full bg-green-600 active:scale-95 text-white font-bold text-sm py-3 rounded-xl shadow-[0_4px_15px_rgba(22,163,74,0.3)] hover:bg-green-700 transition flex justify-center items-center gap-2">
-                                        Use this mandi band for Listing
-                                    </button>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <button className="flex items-center justify-center gap-2 font-bold text-xs py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200">
-                                            <i className="far fa-bell"></i> Set Price Alert
-                                        </button>
-                                        <button onClick={() => { if (onOpenTool) onOpenTool('price-advisor') }} className="flex items-center justify-center gap-1 font-bold text-[10px] md:text-xs py-2 bg-blue-50 border border-blue-200 text-blue-700 rounded-lg hover:bg-blue-100 text-center leading-tight">
-                                            <i className="fas fa-brain"></i> AI Advisor Lookout
-                                        </button>
-                                    </div>
-                                </div>
-                            </>
-                        ) : (
-                            <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-gray-50/50">
-                                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-gray-300 mb-4">
-                                    <ChartLineIcon className="w-8 h-8" />
-                                </div>
-                                <h3 className="font-bold text-gray-500 mb-2">Mandi Analysis</h3>
-                                <p className="text-sm text-gray-400">Select a mandi from the list to view its price history, simulate transport costs, and create a targeted sell listing.</p>
-                            </div>
-                        )}
-                    </div>
+                    {!isLoading && activeMode === 'district' && renderMode1()}
+                    {!isLoading && activeMode === 'mandi' && renderMode2()}
+                    {!isLoading && activeMode === 'crop' && renderMode3()}
+                    {activeMode === 'search' && renderMode4()}
                 </div>
             </div>
             <style>{`
                 .fade-in { animation: fadeIn 0.2s ease-out; }
                 @keyframes fadeIn { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; backdrop-filter: blur(4px); } }
-                
-                /* Custom Scrollbar */
-                ::-webkit-scrollbar { width: 6px; }
+                ::-webkit-scrollbar { width: 6px; height: 6px; }
                 ::-webkit-scrollbar-track { background: transparent; }
                 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
                 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+                .hide-scrollbar::-webkit-scrollbar { display: none; }
+                .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
             `}</style>
         </div>
     );

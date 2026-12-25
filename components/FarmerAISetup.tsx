@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FarmerAIProfile, User } from '../types';
 import { writeAIProfile } from '../services/aiProfileStorage';
+import { useTranslation, Language } from '../contexts/LanguageContext';
 
 interface FarmerAISetupProps {
     user: User;
@@ -103,6 +104,7 @@ const slideVariants = {
 };
 
 export const FarmerAISetup: React.FC<FarmerAISetupProps> = ({ user, onComplete }) => {
+    const { setLanguage } = useTranslation();
     const [step, setStep] = useState(0);
     const [lang, setLang] = useState('en');
     
@@ -217,6 +219,28 @@ export const FarmerAISetup: React.FC<FarmerAISetupProps> = ({ user, onComplete }
                                         key={l.code}
                                         onClick={() => {
                                             setLang(l.code);
+                                            
+                                            // 1. Immediately apply the global language context
+                                            setLanguage(l.code as Language);
+                                            
+                                            // 2. Google Translate fallback queue logic per requirements
+                                            const applyGoogleTranslate = () => {
+                                                if (typeof window !== 'undefined' && (window as any).applyLanguage) {
+                                                    (window as any).applyLanguage(l.code);
+                                                }
+                                            };
+                                            
+                                            if (typeof window !== 'undefined' && (window as any).google) {
+                                                applyGoogleTranslate();
+                                            } else {
+                                                // Queue it if it hasn't loaded yet
+                                                const originalCb = (window as any).googleTranslateElementInit;
+                                                (window as any).googleTranslateElementInit = () => {
+                                                    if (originalCb) originalCb();
+                                                    applyGoogleTranslate();
+                                                };
+                                            }
+
                                             // Slight delay to let user see selection
                                             setTimeout(() => handleNext(), 300);
                                         }}
@@ -327,17 +351,14 @@ export const FarmerAISetup: React.FC<FarmerAISetupProps> = ({ user, onComplete }
             case 7: // Completion
                 return (
                     <motion.div key="step-7" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ type: "spring", stiffness: 300, damping: 30 }} className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                        <div className="mb-12 relative w-32 h-32 flex items-end justify-center">
-                            <style>{`
-                                @keyframes sproutGrow { 0% { height: 0; } 100% { height: 60px; } }
-                                @keyframes leafLeft { 0% { transform: scale(0) rotate(-45deg); } 100% { transform: scale(1) rotate(0deg); } }
-                                @keyframes leafRight { 0% { transform: scale(0) rotate(45deg); } 100% { transform: scale(1) rotate(0deg); } }
-                            `}</style>
-                            <div className="w-12 h-6 bg-green-900 rounded-t-full absolute bottom-0 opacity-40"></div>
-                            <div className="w-1.5 bg-green-300 rounded-full" style={{ animation: 'sproutGrow 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards', transformOrigin: 'bottom' }}></div>
-                            <div className="absolute top-[30px] -left-5 w-8 h-8 bg-green-400 rounded-tl-full rounded-br-full" style={{ animation: 'leafLeft 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s forwards', transformOrigin: 'bottom right', opacity: 0, animationFillMode: 'both' }}></div>
-                            <div className="absolute top-[40px] -right-5 w-8 h-8 bg-green-400 rounded-tr-full rounded-bl-full" style={{ animation: 'leafRight 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1s forwards', transformOrigin: 'bottom left', opacity: 0, animationFillMode: 'both' }}></div>
-                        </div>
+                        <motion.div 
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                            className="mb-12 relative w-32 h-32 flex items-center justify-center rounded-full shadow-[0_0_40px_rgba(74,222,128,0.3)] border-4 border-green-800/30 overflow-hidden"
+                        >
+                            <img src="/plant_icon.png" alt="AI Farming Companion" className="w-full h-full object-cover mix-blend-lighten" />
+                        </motion.div>
                         <p className="text-2xl text-white max-w-md mx-auto leading-relaxed mb-12 font-['Plus_Jakarta_Sans']">{t(lang, 'finishing', { name: user.name })}</p>
                         <button onClick={handleComplete} className="bg-white text-green-900 px-10 py-5 rounded-2xl font-bold text-xl shadow-xl hover:scale-105 active:scale-95 transition-transform">{t(lang, 'open')}</button>
                     </motion.div>

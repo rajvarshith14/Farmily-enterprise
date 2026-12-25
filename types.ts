@@ -233,6 +233,7 @@ export interface MandiData {
   min_price: string;
   max_price: string;
   modal_price: string;
+  arrival_date?: string;
 }
 
 export interface MandiPriceData {

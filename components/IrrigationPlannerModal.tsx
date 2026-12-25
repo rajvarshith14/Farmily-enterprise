@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IrrigationPlannerIcon, QuestionMarkCircleIcon } from './Icons';
 import { getIrrigationAdvice } from '../services/geminiService';
-import { IrrigationAdvice, FarmerAIProfile } from '../types';
+import { IrrigationAdvice, FarmerAIProfile, User } from '../types';
 import { useTranslation } from '../contexts/LanguageContext';
 import { InlineAIGuidance } from './InlineAIGuidance';
 import { TutorialOverlay } from './tutorial/TutorialOverlay';
@@ -9,6 +9,7 @@ import { TutorialOverlay } from './tutorial/TutorialOverlay';
 interface IrrigationPlannerModalProps {
     onClose: () => void;
     userCrops: string[];
+    user?: User;
 }
 
 const Tooltip: React.FC<{ text: string }> = ({ text }) => (
@@ -20,10 +21,11 @@ const Tooltip: React.FC<{ text: string }> = ({ text }) => (
     </div>
 );
 
-export const IrrigationPlannerModal: React.FC<IrrigationPlannerModalProps> = ({ onClose, userCrops }) => {
+export const IrrigationPlannerModal: React.FC<IrrigationPlannerModalProps> = ({ onClose, userCrops, user }) => {
     const { t } = useTranslation();
 
     const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
+        if (user?.aiProfile) return user.aiProfile;
         const stored = localStorage.getItem('farmily_ai_profile');
         return stored ? JSON.parse(stored) : null;
     });
@@ -104,12 +106,13 @@ export const IrrigationPlannerModal: React.FC<IrrigationPlannerModalProps> = ({ 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1">
                             <label className="text-xs font-bold text-gray-600 uppercase tracking-widest flex items-center">
-                                Crop <span className="text-xs text-blue-600 font-normal normal-case ml-2">(Prefilled)</span>
+                                Crop
                             </label>
                             <select value={crop} onFocus={() => setFocusedInput('crop')} onBlur={() => setFocusedInput(null)} onChange={e => setCrop(e.target.value)} className="w-full p-3 rounded-xl bg-gray-50 border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-blue-500 font-medium text-gray-800">
                                 {userCrops.map(c => <option key={c}>{c}</option>)}
                                 <option>Other Crop</option>
                             </select>
+                            {userProfile?.mainCrop === crop && <span className="inline-block mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                             {focusedInput === 'crop' && <p className="text-xs text-amber-600 mt-1 fade-in">{t('tooltips.irrigationPlanner.selectCrop')}</p>}
                         </div>
                         <div className="space-y-1">

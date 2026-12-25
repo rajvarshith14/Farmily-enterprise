@@ -13,13 +13,20 @@ interface FarmilyConnectPageProps {
   onCreatePost: (post: { category: string; content: string; mediaAssets?: { type: 'image' | 'video'; url: string; thumbnail?: string }[] }) => Promise<void>;
   onToggleLike: (postId: string) => Promise<void>;
   onBack: () => void;
+  onNavigate?: (tab: string) => void;
 }
 
-export const FarmilyConnectPage: React.FC<FarmilyConnectPageProps> = ({ posts, trendingTags, schemes, user, onCreatePost, onToggleLike, onBack }) => {
+export const FarmilyConnectPage: React.FC<FarmilyConnectPageProps> = ({ posts, trendingTags, schemes, user, onCreatePost, onToggleLike, onBack, onNavigate }) => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  const handleInteraction = (action: () => void) => {
+    if (!user) setShowAuthModal(true);
+    else action();
+  };
 
   const categories = ['All', 'Crop Stories', 'Farming Tips', 'Buyer Queries', 'Pest and Disease Reports', 'Government Schemes'];
   const filteredPosts = useMemo(() => {
@@ -84,7 +91,7 @@ export const FarmilyConnectPage: React.FC<FarmilyConnectPageProps> = ({ posts, t
             </div>
           )}
           {filteredPosts.map(post => (
-            <CommunityPostCard key={post.id} post={post} onToggleLike={onToggleLike} />
+            <CommunityPostCard key={post.id} post={post} onToggleLike={onToggleLike} isGuest={!user} onRequireAuth={() => setShowAuthModal(true)} />
           ))}
 
           <div className="py-8 flex justify-center text-center">
@@ -113,13 +120,7 @@ export const FarmilyConnectPage: React.FC<FarmilyConnectPageProps> = ({ posts, t
 
       {/* Floating Action Button */}
       <button 
-        onClick={() => {
-          if (!user || !localStorage.getItem('farmily_token')) {
-            alert('Create or log in to your real profile to publish on Farmily Connect.');
-            return;
-          }
-          setIsComposeOpen(true);
-        }}
+        onClick={() => handleInteraction(() => setIsComposeOpen(true))}
         className="fixed bottom-6 right-4 lg:bottom-10 lg:right-10 z-50 w-14 h-14 bg-[#4A5D23] hover:bg-[#3A4A1C] text-white rounded-full shadow-[0_8px_20px_rgba(74,93,35,0.4)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
       >
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
@@ -139,6 +140,40 @@ export const FarmilyConnectPage: React.FC<FarmilyConnectPageProps> = ({ posts, t
               .finally(() => setIsSubmitting(false));
           }}
         />
+      )}
+
+      {/* Auth Required Modal */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+          <div className="bg-[#fdfbf7] p-8 rounded-3xl max-w-sm w-full shadow-2xl relative border border-[#6B4E31]/20">
+            <button onClick={() => setShowAuthModal(false)} className="absolute top-4 right-4 text-[#4A3728]/50 hover:text-[#4A3728] transition-colors p-1">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div className="text-center mb-6 mt-3">
+               <div className="w-16 h-16 bg-[#4A5D23]/10 rounded-full flex items-center justify-center mx-auto mb-5 border border-[#4A5D23]/20">
+                  <span className="font-playfair text-2xl font-bold text-[#4A5D23]">F</span>
+               </div>
+               <h3 className="text-2xl font-black font-['Playfair_Display'] text-[#4A3728] tracking-tight">Join Farmily to interact</h3>
+               <p className="text-sm font-['Plus_Jakarta_Sans'] text-[#6B4E31]/70 mt-3 leading-relaxed">
+                 Reply to posts, share your farming journey, and connect directly with other verified growers.
+               </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <button 
+                onClick={() => onNavigate?.('auth')} 
+                className="w-full py-3.5 bg-[#4A5D23] hover:bg-[#3A4A1C] text-white rounded-xl font-bold font-['Plus_Jakarta_Sans'] transition-colors shadow-lg shadow-[#4A5D23]/20"
+              >
+                Log In
+              </button>
+              <button 
+                onClick={() => onNavigate?.('auth')} 
+                className="w-full py-3.5 bg-transparent border-2 border-[#6B4E31]/20 hover:border-[#6B4E31]/40 text-[#4A3728] rounded-xl font-bold font-['Plus_Jakarta_Sans'] transition-colors"
+              >
+                Sign Up
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

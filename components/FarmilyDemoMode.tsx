@@ -159,8 +159,13 @@ interface FarmilyDemoModeProps {
 }
 
 export const FarmilyDemoMode: React.FC<FarmilyDemoModeProps> = ({ onComplete }) => {
-  const [screen, setScreen] = useState<'language' | 'welcome' | 'running' | 'completion'>('language');
-  const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode>('en-IN');
+  const [screen, setScreen] = useState<'welcome' | 'running' | 'completion'>('welcome');
+  const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode>(() => {
+    const saved = localStorage.getItem('farmily_language');
+    if (saved === 'hi') return 'hi-IN';
+    if (saved === 'te') return 'te-IN';
+    return 'en-IN';
+  });
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
@@ -193,6 +198,7 @@ export const FarmilyDemoMode: React.FC<FarmilyDemoModeProps> = ({ onComplete }) 
 
   const handleCloseEntirely = () => {
     window.speechSynthesis.cancel();
+    localStorage.setItem('farmily-demo-seen', 'true');
     onComplete();
   };
 
@@ -380,63 +386,6 @@ export const FarmilyDemoMode: React.FC<FarmilyDemoModeProps> = ({ onComplete }) 
 
 
   // --- Sub-components ---
-  const LanguageScreen = () => (
-    <motion.div 
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="fixed inset-0 z-[9999] bg-gradient-to-br from-[#1b4332] to-[#081c15] flex flex-col items-center pt-8 px-6 font-['Plus_Jakarta_Sans'] overflow-y-auto"
-    >
-      {/* Watermark Illustration */}
-      <div className="fixed inset-0 z-0 opacity-10 pointer-events-none mix-blend-overlay flex items-center justify-center">
-         <img src="/modern_farmer_illustration.png" alt="" className="w-full h-full object-cover" />
-      </div>
-
-      <img src="/logos/Farmily.png" alt="Farmily" className="relative z-10 h-10 object-contain drop-shadow-md brightness-0 invert opacity-90 mb-6" />
-      
-      <div className="text-center mb-6 space-y-2 drop-shadow-md relative z-10">
-        <h1 className="text-3xl text-white font-['Playfair_Display'] font-bold">Choose Your Language</h1>
-        <h1 className="text-2xl text-white/90 font-serif">अपनी भाषा चुनें</h1>
-        <h1 className="text-2xl text-white/90 font-serif">మీ భాష ఎంచుకోండి</h1>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 w-full max-w-4xl relative z-10 pb-8">
-        {[
-          { code: 'te-IN', native: 'తెలుగు', name: 'Telugu' },
-          { code: 'hi-IN', native: 'हिंदी', name: 'Hindi' },
-          { code: 'en-IN', native: 'English', name: 'English' },
-          { code: 'mr-IN', native: 'मराठी', name: 'Marathi' },
-          { code: 'ta-IN', native: 'தமிழ்', name: 'Tamil' },
-          { code: 'kn-IN', native: 'ಕನ್ನಡ', name: 'Kannada' },
-          { code: 'pa-IN', native: 'ਪੰਜਾਬੀ', name: 'Punjabi' },
-          { code: 'gu-IN', native: 'ગુજરાતી', name: 'Gujarati' },
-          { code: 'bn-IN', native: 'বাংলা', name: 'Bengali' },
-          { code: 'or-IN', native: 'ଓଡ଼ିଆ', name: 'Odia' }
-        ].map(lang => (
-            <motion.button
-              key={lang.code}
-              whileTap={{ scale: 0.95 }}
-              whileHover={{ backgroundColor: "rgba(255,255,255,0.15)" }}
-              onClick={() => handleLanguageSelect(lang.code as LanguageCode)}
-              className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-[20px] p-5 flex flex-col items-center justify-center transition-colors relative overflow-hidden"
-            >
-              {selectedLanguage === lang.code && (
-                <motion.div layoutId="selectedLanguage" className="absolute inset-0 bg-white" />
-              )}
-              <span className={`relative z-10 text-2xl font-bold mb-1 ${selectedLanguage === lang.code ? 'text-[#1b4332]' : 'text-white'} ${lang.code !== 'en-IN' ? 'font-serif' : ''}`}>
-                 {lang.native}
-              </span>
-              <span className={`relative z-10 text-xs font-medium ${selectedLanguage === lang.code ? 'text-[#1b4332]/70' : 'text-white/60'}`}>
-                {lang.name}
-              </span>
-            </motion.button>
-        ))}
-      </div>
-
-      <button onClick={() => handleLanguageSelect('en-IN')} className="mt-auto mb-12 text-sm text-white/50 hover:text-white/80 transition-colors">
-        Continue in English
-      </button>
-
-    </motion.div>
-  );
 
   const WelcomeScreen = () => {
      let welcomeHeading = "Welcome to Farmily";
@@ -729,7 +678,6 @@ export const FarmilyDemoMode: React.FC<FarmilyDemoModeProps> = ({ onComplete }) 
 
   return ReactDOM.createPortal(
     <AnimatePresence mode="wait">
-      {screen === 'language' && <LanguageScreen key="language" />}
       {screen === 'welcome' && <WelcomeScreen key="welcome" />}
       {screen === 'running' && <RunningScreen key="running" />}
       {screen === 'completion' && <CompletionScreen key="completion" />}

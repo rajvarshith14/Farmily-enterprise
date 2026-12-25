@@ -85,8 +85,7 @@ const products: MarketProduct[] = [
         id: 102,
         name: 'Guntur Red Chilli',
         images: [
-            'https://images.pexels.com/photos/161470/red-chili-peppers-hot-spicy-161470.jpeg?auto=compress&cs=tinysrgb&w=800',
-            'https://images.pexels.com/photos/161470/red-chili-peppers-hot-spicy-161470.jpeg?auto=compress&cs=tinysrgb&w=800'
+            '/market/red_chilli.png'
         ],
         category: 'Vegetables',
         quantity: 200,
@@ -310,7 +309,7 @@ const products: MarketProduct[] = [
     {
         id: 112,
         name: 'Drip Irrigation Starter Kit',
-        images: ['https://images.pexels.com/photos/34182297/pexels-photo-34182297.jpeg?auto=compress&cs=tinysrgb&w=800'],
+        images: ['https://upload.wikimedia.org/wikipedia/commons/a/ae/Installation_of_Drip_Irrigation_System_in_Kotayk_marz%2C_Armenia.jpg'],
         category: 'Farm Tools & Parts',
         quantity: 25,
         unit: 'kits',
@@ -350,7 +349,7 @@ const products: MarketProduct[] = [
     {
         id: 114,
         name: 'Certified Paddy Seeds',
-        images: ['https://images.pexels.com/photos/2255904/pexels-photo-2255904.jpeg?auto=compress&cs=tinysrgb&w=800'],
+        images: ['/market/paddy_seeds.png'],
         category: 'Seeds',
         quantity: 75,
         unit: 'bags',
@@ -371,7 +370,7 @@ const products: MarketProduct[] = [
     {
         id: 115,
         name: 'Bio Neem Crop Protector',
-        images: ['https://cdn-icons-png.flaticon.com/512/1046/1046857.png'],
+        images: ['/market/neem_protector.png'],
         category: 'Pesticides',
         quantity: 120,
         unit: 'liters',
@@ -392,7 +391,7 @@ const products: MarketProduct[] = [
     {
         id: 116,
         name: 'Mini Power Tiller',
-        images: ['https://images.pexels.com/photos/162553/tractor-field-agriculture-plow-162553.jpeg?auto=compress&cs=tinysrgb&w=800'],
+        images: ['https://upload.wikimedia.org/wikipedia/commons/e/e9/Boy_plowing_with_a_tractor_at_sunset_in_Don_Det%2C_Laos.jpg'],
         category: 'Machinery',
         quantity: 8,
         unit: 'units',
@@ -433,7 +432,7 @@ const products: MarketProduct[] = [
     {
         id: 118,
         name: 'Foxtail Millet',
-        images: ['https://cdn-icons-png.flaticon.com/512/2909/2909761.png'],
+        images: ['/market/foxtail_millet.png'],
         category: 'Grains',
         quantity: 80,
         unit: 'kg',

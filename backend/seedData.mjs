@@ -126,7 +126,7 @@ export const seedData = {
       id: 102,
       name: "Guntur Red Chilli",
       images: [
-        "https://images.pexels.com/photos/161470/red-chili-peppers-hot-spicy-161470.jpeg?auto=compress&cs=tinysrgb&w=800"
+        "/market/red_chilli.png"
       ],
       category: "Vegetables",
       quantity: 200,
@@ -243,7 +243,7 @@ export const seedData = {
       id: 107,
       name: "Foxtail Millet",
       images: [
-        "https://cdn-icons-png.flaticon.com/512/2909/2909761.png"
+        "/market/foxtail_millet.png"
       ],
       category: "Grains",
       quantity: 80,
@@ -336,7 +336,7 @@ export const seedData = {
       id: 114,
       name: "Certified Paddy Seeds",
       images: [
-        "https://images.pexels.com/photos/2255904/pexels-photo-2255904.jpeg?auto=compress&cs=tinysrgb&w=800"
+        "/market/paddy_seeds.png"
       ],
       category: "Seeds",
       quantity: 75,
@@ -359,7 +359,7 @@ export const seedData = {
       id: 115,
       name: "Bio Neem Crop Protector",
       images: [
-        "https://cdn-icons-png.flaticon.com/512/1046/1046857.png"
+        "/market/neem_protector.png"
       ],
       category: "Pesticides",
       quantity: 120,
@@ -382,7 +382,7 @@ export const seedData = {
       id: 116,
       name: "Mini Power Tiller",
       images: [
-        "https://images.pexels.com/photos/162553/tractor-field-agriculture-plow-162553.jpeg?auto=compress&cs=tinysrgb&w=800"
+        "https://upload.wikimedia.org/wikipedia/commons/e/e9/Boy_plowing_with_a_tractor_at_sunset_in_Don_Det%2C_Laos.jpg"
       ],
       category: "Machinery",
       quantity: 8,

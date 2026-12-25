@@ -6,7 +6,7 @@ import { FertilizerCalcIcon, QuestionMarkCircleIcon } from './Icons';
 import { useTranslation } from '../contexts/LanguageContext';
 import { getFertilizerRecommendation } from '../services/geminiService';
 import { InlineAIGuidance } from './InlineAIGuidance';
-import { FarmerAIProfile } from '../types';
+import { FarmerAIProfile, User } from '../types';
 import { TutorialOverlay } from './tutorial/TutorialOverlay';
 
 const allCrops = ["Tomato", "Paddy (Rice)", "Wheat", "Maize", "Cotton", "Sugarcane", "Onion", "Potato"];
@@ -20,11 +20,12 @@ const Tooltip: React.FC<{ text: string }> = ({ text }) => (
     </div>
 );
 
-export const FertilizerCalculatorModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const FertilizerCalculatorModal: React.FC<{ onClose: () => void; user?: User }> = ({ onClose, user }) => {
     const { t } = useTranslation();
     
     // Parse Profile
     const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
+        if (user?.aiProfile) return user.aiProfile;
         const stored = localStorage.getItem('farmily_ai_profile');
         return stored ? JSON.parse(stored) : null;
     });
@@ -140,7 +141,7 @@ export const FertilizerCalculatorModal: React.FC<{ onClose: () => void }> = ({ o
                     
                     <div>
                         <div className="flex items-center mb-1">
-                            <label className="block text-sm font-medium text-gray-700">Crop Type <span className="text-xs text-green-600 font-normal ml-2">(Prefilled from profile)</span></label>
+                            <label className="block text-sm font-medium text-gray-700">Crop Type</label>
                             <Tooltip text={t('tooltips.fertilizerCalc.cropType')} />
                         </div>
                         <select
@@ -153,12 +154,13 @@ export const FertilizerCalculatorModal: React.FC<{ onClose: () => void }> = ({ o
                         >
                             {allCrops.map(c => <option key={c} value={c}>{c}</option>)}
                         </select>
+                        {userProfile?.mainCrop === crop && <span className="inline-block mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                         {focusedInput === 'crop' && <p className="text-xs text-amber-600 mt-1 mt-1 fade-in">{t('tooltips.fertilizerCalc.cropType')}</p>}
                     </div>
 
                     <div>
                         <div className="flex items-center mb-1">
-                            <label className="block text-sm font-medium text-gray-700">Field Area (acres) <span className="text-xs text-green-600 font-normal ml-2">(Prefilled from profile)</span></label>
+                            <label className="block text-sm font-medium text-gray-700">Field Area (acres)</label>
                             <Tooltip text={t('tooltips.fertilizerCalc.area')} />
                         </div>
                         <input
@@ -171,6 +173,7 @@ export const FertilizerCalculatorModal: React.FC<{ onClose: () => void }> = ({ o
                             placeholder="e.g., 1.5"
                             className="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-green-500 focus:border-green-500"
                         />
+                        {userProfile?.landSize?.toString() === area && <span className="inline-block mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                         {focusedInput === 'area' && <p className="text-xs text-amber-600 mt-1 mt-1 fade-in">{t('tooltips.fertilizerCalc.area')}</p>}
                     </div>
 

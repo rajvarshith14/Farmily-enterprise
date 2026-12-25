@@ -639,6 +639,27 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(port, () => {
-  console.log(`Farmily backend listening on http://localhost:${port}`);
-});
+const listenPort = async (startingPort) => {
+  for (let p = startingPort; p < startingPort + 10; p++) {
+    try {
+      await new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.once("listening", resolve);
+        server.listen(p);
+      });
+      console.log(`Farmily backend listening on http://localhost:${p}`);
+      return;
+    } catch (error) {
+      if (error.code === "EADDRINUSE") {
+        console.warn(`Port ${p} is in use, trying ${p + 1}...`);
+        continue;
+      }
+      console.error(error);
+      process.exit(1);
+    }
+  }
+  console.error(`Unable to bind backend to any port from ${startingPort} to ${startingPort + 9}`);
+  process.exit(1);
+};
+
+listenPort(port);

@@ -6,14 +6,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farmily - Farmer's Digital Companion</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            playfair: ['"Playfair Display"', 'serif'],
+            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap"
     rel="stylesheet">
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'hi,te,ta,kn,mr,bn,gu,ml,pa,or,as,ur,ne,si,sd,kok,mai,mni,sat,doi,ks,bho,raj,en',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript"
+    src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
+    /* Google Translate Overrides */
+    .goog-te-banner-frame {
+      display: none !important;
+    }
+
+    .goog-te-gadget {
+      display: none !important;
+    }
+
+    #google_translate_element {
+      display: none !important;
+    }
+
+    body {
+      top: 0 !important;
+    }
+
     body {
       font-family: 'Poppins', sans-serif;
       overscroll-behavior-y: none;
@@ -340,6 +381,7 @@
 </head>
 
 <body class="bg-gray-50">
+  <div id="google_translate_element" style="display:none"></div>
   <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>

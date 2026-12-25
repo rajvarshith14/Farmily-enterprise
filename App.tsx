@@ -71,8 +71,21 @@ import { FarmerExpertRequests } from './components/FarmerExpertRequests';
 import { CropClinicModal } from './components/CropClinicModal';
 import { FarmerAISetup } from './components/FarmerAISetup';
 import { FarmilyAICompanion } from './components/FarmilyAICompanion';
+import LandingPage from './landing page/src/App';
+import './landing page/src/index.css';
 import { clearAuth, createCommunityPost, fetchCommunityFeed, fetchCurrentUser, toggleCommunityPostLike, updateProfile } from './services/apiService';
-import { clearCurrentAIProfileAlias, syncAIProfileForUser } from './services/aiProfileStorage';
+import { clearCurrentAIProfileAlias, syncAIProfileForUser, readAIProfile } from './services/aiProfileStorage';
+import { toolsTutorialConfig } from './components/tutorial/TutorialConfig';
+import { getStoredLanguage, applyLanguage } from './src/utils/language';
+
+const applyTutorialPreferences = (experienceLevel: string) => {
+  const toolsWithTutorials = Object.keys(toolsTutorialConfig);
+  if (experienceLevel === 'First season') {
+    toolsWithTutorials.forEach(t => localStorage.removeItem(`farmily_tutorial_seen_${t}`));
+  } else if (experienceLevel === '5-15 years' || experienceLevel === '15+ years') {
+    toolsWithTutorials.forEach(t => localStorage.setItem(`farmily_tutorial_seen_${t}`, 'true'));
+  }
+};
 
 const tools = [
   { id: 'price-advisor', name: 'AI Price Advisor', description: 'Get AI-powered market price forecasts for your crops', Icon: AIPriceAdvisorIcon },
@@ -96,6 +109,23 @@ const toolIconColors: { [key: string]: { bg: string; text: string } } = {
   'fertilizer-calc': { bg: 'bg-teal-100', text: 'text-teal-600' },
   'middleman-check': { bg: 'bg-blue-100', text: 'text-blue-600' },
   'more': { bg: 'bg-gray-100', text: 'text-gray-600' },
+};
+
+// Clean up of remaining TASK_LOOKUP lines
+// TASK_LOOKUP moved to DailyTasks.tsx
+
+const ProfileSummaryChip = ({ user, onNavigate }: { user: User, onNavigate: () => void }) => {
+  const p = user.aiProfile;
+  if (!p) return null;
+  return (
+    <div onClick={onNavigate} className="mx-4 mt-2 inline-flex flex-wrap items-center gap-2 bg-white/60 backdrop-blur-sm border border-[#4A3728]/10 px-3 py-1.5 rounded-full cursor-pointer hover:bg-white transition-colors">
+      <span className="text-xs font-semibold text-[#4A3728]">{p.name}</span>
+      <span className="text-[10px] text-gray-400">|</span>
+      <span className="text-xs font-semibold text-[#4A3728]">{p.mainCrop}</span>
+      <span className="text-[10px] text-gray-400">|</span>
+      <span className="text-xs font-semibold text-[#4A3728] truncate max-w-[120px]">{p.district}</span>
+    </div>
+  );
 };
 
 const HomePage: React.FC<{
@@ -135,7 +165,31 @@ const HomePage: React.FC<{
         return tools.filter(t => ['weather', 'mandi-prices', 'profit-audit'].includes(t.id));
       case 'farmer':
       default:
-        return tools;
+        let farmerTools = [...tools];
+        if (user?.aiProfile?.primaryChallenge) {
+          const ch = user.aiProfile.primaryChallenge;
+          let prioritized: string[] = [];
+          if (ch === 'Fair Price' || ch === 'chal_1') {
+            prioritized = ['price-advisor', 'mandi-prices'];
+          } else if (ch === 'Disease/Pest' || ch === 'chal_2') {
+            prioritized = ['crop-doctor', 'crop-clinic'];
+          } else if (ch === 'Input Costs' || ch === 'chal_3') {
+            prioritized = ['fertilizer-calc', 'irrigation-planner'];
+          } else if (ch === 'Finding Buyers' || ch === 'chal_4') {
+            prioritized = ['mandi-prices', 'middleman-check'];
+          }
+          if (prioritized.length > 0) {
+            farmerTools = farmerTools.sort((a, b) => {
+              const aIndex = prioritized.indexOf(a.id);
+              const bIndex = prioritized.indexOf(b.id);
+              if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+              if (aIndex !== -1) return -1;
+              if (bIndex !== -1) return 1;
+              return 0;
+            });
+          }
+        }
+        return farmerTools;
     }
   };
 
@@ -146,8 +200,8 @@ const HomePage: React.FC<{
       <header id="demo-step-1" className="bg-gradient-to-r from-green-700 to-green-600 p-4 flex items-center justify-between shadow-md sticky top-0 z-40">
         <div className="flex items-center space-x-3 flex-1">
           {user ? (
-            <div className="relative">
-              <img src={user.profileImage} alt="Profile" className="w-12 h-12 rounded-full border-2 border-white" />
+            <div className="relative flex-shrink-0 min-w-[40px]">
+              <img src={user.profileImage} alt="Profile" className="w-[40px] h-[40px] md:w-12 md:h-12 min-w-[40px] md:min-w-[48px] flex-shrink-0 rounded-full border-2 border-white object-cover" />
             </div>
           ) : (
             <button onClick={onLoginClick} className="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center gap-2">
@@ -198,59 +252,61 @@ const HomePage: React.FC<{
       </header>
 
       <main className="pb-24">
-        <InteractiveSearchBar 
+        <InteractiveSearchBar
           onSearchAction={a => {
             if (a.type === 'navigate') {
-               onNavigate(a.payload as any);
+              onNavigate(a.payload as any);
             } else if (a.type === 'tool') {
-               onToolClick(a.payload);
+              onToolClick(a.payload);
             } else if (a.type === 'market_category' || a.type === 'market_search') {
-               onNavigate('market' as any);
+              onNavigate('market' as any);
             }
-          }} 
+          }}
           user={user}
           locationInfo={locationInfo}
           language={language}
           onNavigate={(page) => {
-              const tabs = ['home', 'sell', 'market', 'marketplace', 'learn', 'profile', 'farmily-connect', 'connect'];
-              if (tabs.includes(page)) {
-                  let tab = page;
-                  if (page === 'marketplace') tab = 'market';
-                  if (page === 'farmily-connect') tab = 'connect';
-                  onNavigate(tab as any);
-              } else {
-                  onNavigate('home' as any);
-                  setTimeout(() => onToolClick(page), 100);
-              }
+            const tabs = ['home', 'sell', 'market', 'marketplace', 'learn', 'profile', 'farmily-connect', 'connect'];
+            if (tabs.includes(page)) {
+              let tab = page;
+              if (page === 'marketplace') tab = 'market';
+              if (page === 'farmily-connect') tab = 'connect';
+              onNavigate(tab as any);
+            } else {
+              onNavigate('home' as any);
+              setTimeout(() => onToolClick(page), 100);
+            }
           }}
         />
 
+        {/* YourTaskForToday was here, removed per phase 5 */}
+        {userRole === 'farmer' && user && <ProfileSummaryChip user={user} onNavigate={() => onNavigate('profile')} />}
         {userRole === 'farmer' && <HeroBanner onToolClick={onToolClick} />}
 
         {/* Horizontal Navigation Strip injected just beneath the search/hero */}
         {userRole === 'farmer' && (
           <div className="w-full bg-[#fdfbf7] border-y border-[#4A3728]/10 py-3 overflow-x-auto hide-scrollbar">
             <div className="flex px-4 gap-3">
-               <button 
-                 onClick={() => onNavigate('connect')}
-                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#4A3728] text-white shadow-sm hover:bg-[#3A2A1E] transition-colors whitespace-nowrap"
-               >
-                 <RootBranchIcon className="w-4 h-4" />
-                 <span className="font-bold text-xs font-['Plus_Jakarta_Sans']">Farmily Connect</span>
-               </button>
-               {/* Add other generic chips to make it a strip */}
-               <button 
-                 onClick={() => onNavigate('sell')}
-                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 text-gray-700 shadow-sm hover:bg-gray-50 transition-colors whitespace-nowrap"
-               >
-                 <span>My Harvests</span>
-               </button>
-               <button 
-                 onClick={() => onToolClick('mandi-prices')} 
-                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 text-gray-700 shadow-sm hover:bg-gray-50 transition-colors whitespace-nowrap"
-               >
-                 <span>Market Prices</span>
-               </button>
+              <button
+                onClick={() => onNavigate('connect')}
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#4A3728] text-white shadow-sm hover:bg-[#3A2A1E] transition-colors whitespace-nowrap"
+              >
+                <RootBranchIcon className="w-4 h-4" />
+                <span className="font-bold text-xs font-['Plus_Jakarta_Sans']">Farmily Connect</span>
+              </button>
+              {/* Add other generic chips to make it a strip */}
+              <button
+                onClick={() => onNavigate('sell')}
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 text-gray-700 shadow-sm hover:bg-gray-50 transition-colors whitespace-nowrap"
+              >
+                <span>My Harvests</span>
+              </button>
+              <button
+                onClick={() => onToolClick('mandi-prices')}
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 text-gray-700 shadow-sm hover:bg-gray-50 transition-colors whitespace-nowrap"
+              >
+                <span>Market Prices</span>
+              </button>
             </div>
           </div>
         )}
@@ -310,7 +366,7 @@ const HomePage: React.FC<{
         {userRole === 'farmer' && (
           <>
             <div className="mt-8">
-              <DailyTasks tasks={tasks} setTasks={setTasks} userCrops={['Tomato', 'Wheat', 'Paddy']} />
+              <DailyTasks tasks={tasks} setTasks={setTasks} user={user} onToolClick={onToolClick} />
             </div>
             <div className="px-4">
               <MarketSlideshow onDealClick={(categoryId) => onNavigate('market', categoryId)} />
@@ -374,7 +430,10 @@ const App: React.FC = () => {
   });
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null);
-  const [activeTab, setActiveTab] = useState<'home' | 'market' | 'sell' | 'learn' | 'profile' | 'auth' | 'support' | 'connect'>('home');
+  const [activeTab, setActiveTab] = useState<'landing' | 'home' | 'market' | 'sell' | 'learn' | 'profile' | 'auth' | 'support' | 'connect'>(() => {
+    const savedUser = localStorage.getItem('farmily_user');
+    return savedUser ? 'home' : 'landing';
+  });
   const [initialFilter, setInitialFilter] = useState<{ type: 'category' | 'search', value: string } | null>(null); // Mock Data States
   const [isAppLoading, setIsAppLoading] = useState(false);
   const [diagnosisResult, setDiagnosisResult] = useState<CropDiagnosisResult | null>(null);
@@ -388,6 +447,12 @@ const App: React.FC = () => {
   const [communityPosts, setCommunityPosts] = useState<FarmilyConnectPost[]>([]);
   const [communityTrendingTags, setCommunityTrendingTags] = useState<TrendItem[]>([]);
   const [communitySchemes, setCommunitySchemes] = useState<ConnectGovernmentScheme[]>([]);
+
+  useEffect(() => {
+    if (!user && !showDemo && (activeTab === 'profile' || activeTab === 'sell' || activeTab === 'home')) {
+      setActiveTab('landing');
+    }
+  }, [user, activeTab, showDemo]);
 
   useEffect(() => {
     if (userRole === 'farmer') {
@@ -417,27 +482,60 @@ const App: React.FC = () => {
       setShowDemo(true);
     };
 
+    const handleLanguageSettingsIntent = () => {
+      setActiveTab('profile');
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('farmily-open-settings-language'));
+      }, 100);
+    };
+
     window.addEventListener('farmily-demo-start-intent', handleDemoStart);
+    window.addEventListener('farmily-navigate-language-settings', handleLanguageSettingsIntent);
 
     return () => {
       window.removeEventListener('farmily-demo-start-intent', handleDemoStart);
+      window.removeEventListener('farmily-navigate-language-settings', handleLanguageSettingsIntent);
     };
+  }, []);
+
+  useEffect(() => {
+    const lang = getStoredLanguage();
+    if (lang) {
+      setTimeout(() => applyLanguage(lang), 600);
+    }
   }, []);
 
   useEffect(() => {
     if (user?.role) {
       setUserRole(user.role);
     }
-  }, [user]);
+
+    // Auto-trigger demo if returning user completed setup but missed demo
+    if (user?.role === 'farmer' && user) {
+      if (localStorage.getItem('farmily-setup-complete') === 'true' && localStorage.getItem('farmily-demo-seen') !== 'true') {
+        setShowDemo(true);
+      }
+    }
+  }, [user?.id, user?.role]);
 
   useEffect(() => {
     if (user?.role === 'farmer') {
-      setHasAIProfile(syncAIProfileForUser(user));
+      const hasProf = syncAIProfileForUser(user);
+      setHasAIProfile(hasProf);
+      if (hasProf && !user.aiProfile) {
+        const profile = readAIProfile(user);
+        if (profile) {
+          setUser(prev => prev ? { ...prev, aiProfile: profile } : prev);
+          if (profile.experienceLevel) {
+            applyTutorialPreferences(profile.experienceLevel);
+          }
+        }
+      }
       return;
     }
 
     setHasAIProfile(false);
-  }, [user]);
+  }, [user?.id, user?.role]); // Avoid deep dependency loop on user object by checking id/role
 
   useEffect(() => {
     const token = localStorage.getItem('farmily_token');
@@ -487,7 +585,7 @@ const App: React.FC = () => {
         localStorage.setItem('farmily_user', JSON.stringify(updated));
         return updated;
       });
-      updateProfile({ location: { city: ipLocation.city, state: ipLocation.state } }).catch(() => {});
+      updateProfile({ location: { city: ipLocation.city, state: ipLocation.state } }).catch(() => { });
       return;
     }
 
@@ -566,7 +664,7 @@ const App: React.FC = () => {
           localStorage.setItem('farmily_user', JSON.stringify(updated));
           return updated;
         });
-        updateProfile({ location: { city, state } }).catch(() => {});
+        updateProfile({ location: { city, state } }).catch(() => { });
         resolve();
       },
       (error) => {
@@ -624,7 +722,7 @@ const App: React.FC = () => {
     setHasAIProfile(false);
     clearCurrentAIProfileAlias();
     clearAuth();
-    setActiveTab('auth');
+    setActiveTab('landing');
   };
 
   const handleAddToCart = (product: MarketProduct, quantity: number) => {
@@ -659,7 +757,7 @@ const App: React.FC = () => {
 
   const handleCommunityPostCreate = async (postData: { category: string; content: string; mediaAssets?: { type: 'image' | 'video'; url: string; thumbnail?: string }[] }) => {
     if (!localStorage.getItem('farmily_token')) {
-      setActiveTab('auth');
+      setActiveTab('landing');
       throw new Error('Please log in with a real account before posting on Farmily Connect.');
     }
     const { post } = await createCommunityPost(postData);
@@ -677,10 +775,18 @@ const App: React.FC = () => {
     setCommunityPosts(prev => prev.map(existing => existing.id === postId ? post : existing));
   };
 
-  const hideBottomNav = activeTab === 'auth' || activeTab === 'connect' || (activeTab === 'profile' && !user) || userRole === 'expert' || userRole === 'delivery_partner';
+  const hideBottomNav = activeTab === 'landing' || activeTab === 'auth' || activeTab === 'connect' || (activeTab === 'profile' && !user) || userRole === 'expert' || userRole === 'delivery_partner';
 
   return (
     <div className="bg-gray-50 font-['Poppins'] min-h-screen">
+      {activeTab === 'landing' && <LandingPage 
+        onNavigate={(tab) => setActiveTab(tab as any)}
+        onLoginClick={(role) => {
+          if (role) window.history.pushState({}, '', `?role=${role}`);
+          else window.history.pushState({}, '', window.location.pathname);
+          setActiveTab('auth');
+        }} 
+      />}
       {activeTab === 'home' && userRole === 'delivery_partner' && user && <DeliveryDashboard user={user} onLogout={handleLogout} />}
       {activeTab === 'home' && userRole === 'expert' && user && <ExpertDashboard user={user} onLogout={handleLogout} />}
       {activeTab === 'home' && userRole === 'storage_partner' && user && <StorageDashboard user={user} />}
@@ -694,7 +800,7 @@ const App: React.FC = () => {
             setActiveTab(page as any);
           }} />
           <SOSButton user={user} locationInfo={locationInfo} onToolClick={handleToolClick} />
-          {!user && localStorage.getItem('farmily_demo_completed') !== 'true' && (
+          {!user && localStorage.getItem('farmily-demo-seen') !== 'true' && (
             <button
               onClick={() => setShowDemo(true)}
               className="fixed bottom-24 right-4 z-40 bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-full font-bold shadow-xl flex items-center gap-2"
@@ -713,26 +819,29 @@ const App: React.FC = () => {
       {activeTab === 'support' && <SupportPage onBack={() => setActiveTab('home')} />}
       {activeTab === 'profile' && user ? (
         <ProfilePage user={user} setUser={setUser} userRole={userRole} onSwitchRole={setUserRole} onLogout={handleLogout} wishlist={wishlist} onToggleWishlist={handleToggleWishlist} onViewProduct={(p) => setActiveTab('market')} onAddToCart={handleAddToCart} />
-      ) : activeTab === 'profile' ? (
-        <AuthPage onLoginSuccess={handleLoginSuccess} onBack={() => setActiveTab('home')} />
       ) : null}
       {activeTab === 'connect' && (
-        <FarmilyConnectPage 
-          posts={communityPosts} 
-          trendingTags={communityTrendingTags} 
+        <FarmilyConnectPage
+          posts={communityPosts}
+          trendingTags={communityTrendingTags}
           schemes={communitySchemes}
           user={user}
           onCreatePost={handleCommunityPostCreate}
           onToggleLike={handleCommunityLikeToggle}
-          onBack={() => setActiveTab('home')} 
+          onBack={() => {
+            if (user) setActiveTab('home');
+            else setActiveTab('landing');
+          }}
+          onNavigate={(tab) => setActiveTab(tab as any)}
         />
       )}
       {activeTab === 'sell' && user ? (
         <SellPage locationInfo={locationInfo} user={user} onNavigate={(tab) => setActiveTab(tab as any)} />
-      ) : activeTab === 'sell' ? (
-        <AuthPage onLoginSuccess={handleLoginSuccess} onBack={() => setActiveTab('home')} />
       ) : null}
-      {activeTab === 'auth' && <AuthPage onLoginSuccess={handleLoginSuccess} onBack={() => setActiveTab('home')} />}
+      {activeTab === 'auth' && <AuthPage onLoginSuccess={handleLoginSuccess} onBack={() => {
+        window.history.pushState({}, '', window.location.pathname);
+        setActiveTab('landing');
+      }} />}
 
       {!hideBottomNav && (
         <nav className={`fixed bottom-0 left-0 right-0 border-t flex justify-around p-2 z-50 transition-colors ${userRole === 'buyer' ? 'bg-[#fcfbf8] border-amber-100 shadow-[0_-4px_20px_rgba(245,158,11,0.06)] font-["Plus_Jakarta_Sans"]' : 'bg-white border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] font-["Poppins"]'}`}>
@@ -768,24 +877,24 @@ const App: React.FC = () => {
       {activeModal === 'promo-video' && <PromoVideoGeneratorModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'voice-assistant' && <VoiceAssistantModal onClose={() => setActiveModal(null)} onNavigate={(tab) => { setActiveTab(tab as any); setActiveModal(null); }} />}
       {activeModal === 'share-story' && <ShareStoryModal onClose={() => setActiveModal(null)} allCrops={{ Vegetables: ['Tomato', 'Onion'], Grains: ['Wheat', 'Paddy'] }} />}
-      {activeModal === 'price-advisor' && <AIPriceAdvisorModal onClose={() => setActiveModal(null)} city={locationInfo?.city && locationInfo.city !== 'Location Not Found' ? locationInfo.city : 'Pune'} />}
+      {activeModal === 'price-advisor' && <AIPriceAdvisorModal onClose={() => setActiveModal(null)} city={locationInfo?.city && locationInfo.city !== 'Location Not Found' ? locationInfo.city : 'Pune'} user={user} />}
       {activeModal === 'crop-doctor' && <CropDoctorChatModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'crop-clinic' && <CropClinicModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'profit-audit' && <ProfitArbitrageModal onClose={() => setActiveModal(null)} city={locationInfo?.city && locationInfo.city !== 'Location Not Found' ? locationInfo.city : 'Unknown City'} />}
       {activeModal === 'opportunity' && <OpportunityMatrixModal onClose={() => setActiveModal(null)} city={locationInfo?.city && locationInfo.city !== 'Location Not Found' ? locationInfo.city : 'Unknown City'} />}
       {activeModal === 'eco-audit' && <SustainabilityAuditModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'govt-schemes' && <GovtSchemesModal onClose={() => setActiveModal(null)} />}
-      {activeModal === 'mandi-prices' && <MandiPricesModal onClose={() => setActiveModal(null)} onNavigate={(tab) => { setActiveTab(tab as any); setActiveModal(null); }} onOpenTool={(tool) => { setActiveModal(tool as any); }} locationInfo={locationInfo} />}
-      {activeModal === 'seed-rate-calculator' && <SeedRateCalculatorModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Paddy']} />}
+      {activeModal === 'mandi-prices' && <MandiPricesModal onClose={() => setActiveModal(null)} onNavigate={(tab) => { setActiveTab(tab as any); setActiveModal(null); }} onOpenTool={(tool) => { setActiveModal(tool as any); }} locationInfo={locationInfo} user={user} />}
+      {activeModal === 'seed-rate-calculator' && <SeedRateCalculatorModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Paddy']} user={user} />}
       {activeModal === 'middleman-check' && <MiddlemanPriceCheckModal onClose={() => setActiveModal(null)} locationInfo={locationInfo} />}
-      {activeModal === 'weather' && <SmartWeatherModal onClose={() => setActiveModal(null)} locationInfo={locationInfo} onToolClick={handleToolClick} onLocationUpdate={setLocationInfo} />}
+      {activeModal === 'weather' && <SmartWeatherModal onClose={() => setActiveModal(null)} locationInfo={locationInfo} onToolClick={handleToolClick} onLocationUpdate={setLocationInfo} user={user} />}
       {activeModal === 'more' && <MoreToolsModal onClose={() => setActiveModal(null)} onSelectTool={handleToolClick} />}
       {activeModal === 'loan-calculator' && <LoanCalculatorModal onClose={() => setActiveModal(null)} />}
-      {activeModal === 'irrigation-planner' && <IrrigationPlannerModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Wheat', 'Paddy']} />}
-      {activeModal === 'harvest-planner' && <HarvestPlannerModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Wheat', 'Paddy']} locationInfo={locationInfo} />}
+      {activeModal === 'irrigation-planner' && <IrrigationPlannerModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Wheat', 'Paddy']} user={user} />}
+      {activeModal === 'harvest-planner' && <HarvestPlannerModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Wheat', 'Paddy']} locationInfo={locationInfo} user={user} />}
       {activeModal === 'soil-health-tracker' && <SoilHealthTrackerModal onClose={() => setActiveModal(null)} userLocation={locationInfo?.city || 'Unknown'} userCrops={['Tomato', 'Wheat', 'Paddy']} />}
-      {activeModal === 'crop-rotation-planner' && <CropRotationPlannerModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Wheat', 'Paddy']} />}
-      {activeModal === 'fertilizer-calc' && <FertilizerCalculatorModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'crop-rotation-planner' && <CropRotationPlannerModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Wheat', 'Paddy']} user={user} />}
+      {activeModal === 'fertilizer-calc' && <FertilizerCalculatorModal onClose={() => setActiveModal(null)} user={user} />}
       {activeModal === 'emergency' && <EmergencyModal onClose={() => setActiveModal(null)} onOpenExpertChat={() => setActiveModal('expert-chat')} />}
       {activeModal === 'task-reminder' && <TaskReminderModal onClose={() => setActiveModal(null)} tasks={tasks} setTasks={setTasks} userCrops={['Tomato', 'Wheat', 'Paddy']} />}
       {activeModal === 'onboarding' && <OnboardingModal onComplete={(role) => { setUserRole(role); localStorage.setItem('farmily_onboarded', 'true'); setActiveModal(null); }} onGrantLocation={handleGrantLocation} />}
@@ -808,16 +917,24 @@ const App: React.FC = () => {
         <FarmilyAICompanion user={user} pageContext={activeModal || activeTab} onToolClick={handleToolClick} />
       )}
 
-      {user && userRole === 'farmer' && !hasAIProfile && (
-        <FarmerAISetup user={user} onComplete={() => setHasAIProfile(true)} />
+      {user && userRole === 'farmer' && localStorage.getItem('farmily-setup-complete') !== 'true' && (
+        <FarmerAISetup user={user} onComplete={(profile) => {
+          setHasAIProfile(true);
+          setUser(prev => prev ? { ...prev, aiProfile: profile } : prev);
+          localStorage.setItem('farmily_user', JSON.stringify({ ...user, aiProfile: profile }));
+          if (profile.experienceLevel) {
+            applyTutorialPreferences(profile.experienceLevel);
+          }
+          localStorage.setItem('farmily-setup-complete', 'true');
+          setShowDemo(true);
+        }} />
       )}
 
       {showDemo && (
-        <FarmilyDemoMode 
+        <FarmilyDemoMode
           onComplete={() => {
             setShowDemo(false);
-            localStorage.setItem('farmily_demo_completed', 'true');
-          }} 
+          }}
         />
       )}
     </div>

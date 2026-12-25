@@ -1,7 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, BellIcon, ShieldCheckIcon, LanguageIcon, QuestionMarkCircleIcon, InformationCircleIcon, ArrowLeftOnRectangleIcon, BackArrowIcon } from './Icons';
 import { useTranslation, Language } from '../contexts/LanguageContext';
 import { updateProfile } from '../services/apiService';
+import { applyLanguage, getStoredLanguage } from '../src/utils/language';
+
+const INDIAN_LANGUAGES = [
+    { code: 'te', display: 'తెలుగు', name: 'Telugu' },
+    { code: 'hi', display: 'हिंदी', name: 'Hindi' },
+    { code: 'ta', display: 'தமிழ்', name: 'Tamil' },
+    { code: 'kn', display: 'ಕನ್ನಡ', name: 'Kannada' },
+    { code: 'mr', display: 'मराठी', name: 'Marathi' },
+    { code: 'bn', display: 'বাংলা', name: 'Bengali' },
+    { code: 'gu', display: 'ગુજરાતી', name: 'Gujarati' },
+    { code: 'ml', display: 'മലയാളം', name: 'Malayalam' },
+    { code: 'pa', display: 'ਪੰਜਾਬੀ', name: 'Punjabi' },
+    { code: 'or', display: 'ଓଡ଼ିଆ', name: 'Odia' },
+    { code: 'as', display: 'অসমীয়া', name: 'Assamese' },
+    { code: 'ur', display: 'اردو', name: 'Urdu' },
+    { code: 'ne', display: 'नेपाली', name: 'Nepali' },
+    { code: 'si', display: 'සිංහල', name: 'Sinhala' },
+    { code: 'sd', display: 'سنڌي', name: 'Sindhi' },
+    { code: 'kok', display: 'कोंकणी', name: 'Konkani' },
+    { code: 'mai', display: 'मैथिली', name: 'Maithili' },
+    { code: 'mni', display: 'মৈতৈলোন্', name: 'Manipuri' },
+    { code: 'sat', display: 'ᱥᱟᱱᱛᱟᱲᱤ', name: 'Santali' },
+    { code: 'doi', display: 'डोगरी', name: 'Dogri' },
+    { code: 'ks', display: 'کٲشُر', name: 'Kashmiri' },
+    { code: 'bho', display: 'भोजपुरी', name: 'Bhojpuri' },
+    { code: 'raj', display: 'राजस्थानी', name: 'Rajasthani' },
+    { code: 'en', display: 'English', name: 'English' }
+];
 
 interface SettingsPageProps {
     user: any;
@@ -20,14 +48,52 @@ const settingsSections = [
 ];
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({ user, setUser, onBack, onLogout }) => {
-    const { language, setLanguage } = useTranslation();
+    const { language, setLanguage, t } = useTranslation();
     const [activeSection, setActiveSection] = useState('account');
+    const [searchLang, setSearchLang] = useState('');
+    const [activeLang, setActiveLang] = useState<string>('');
+
+    useEffect(() => {
+        setActiveLang(getStoredLanguage() || 'en');
+        const handleLangFocus = () => {
+            setActiveSection('language');
+            setTimeout(() => {
+                const el = document.getElementById('search-lang-input');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+        };
+        window.addEventListener('farmily-focus-language', handleLangFocus);
+        return () => window.removeEventListener('farmily-focus-language', handleLangFocus);
+    }, []);
+
+    const handleLanguageSelect = (code: string) => {
+        setActiveLang(code);
+        applyLanguage(code);
+    };
+
+    const resolveSafeUser = user || {
+        name: '',
+        email: '',
+        phone: '',
+        location: { city: '', state: '' },
+    };
+
     const [accountForm, setAccountForm] = useState({
-        fullName: user.name,
-        email: user.email || '',
-        phone: user.phone || '',
-        location: `${user.location.city}, ${user.location.state}`,
+        fullName: resolveSafeUser.name || '',
+        email: resolveSafeUser.email || '',
+        phone: resolveSafeUser.phone || '',
+        location: `${resolveSafeUser.location?.city || ''}${resolveSafeUser.location?.city ? ', ' : ''}${resolveSafeUser.location?.state || ''}`,
     });
+
+    useEffect(() => {
+        const runtimeUser = user || { name: '', email: '', phone: '', location: { city: '', state: '' } };
+        setAccountForm({
+            fullName: runtimeUser.name || '',
+            email: runtimeUser.email || '',
+            phone: runtimeUser.phone || '',
+            location: `${runtimeUser.location?.city || ''}${runtimeUser.location?.city ? ', ' : ''}${runtimeUser.location?.state || ''}`,
+        });
+    }, [user]);
 
     const handleAccountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setAccountForm({ ...accountForm, [e.target.id]: e.target.value });
@@ -100,20 +166,48 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ user, setUser, onBac
                     </div>
                 );
             case 'language':
+                const filteredLangs = INDIAN_LANGUAGES.filter(l => 
+                    l.name.toLowerCase().includes(searchLang.toLowerCase()) || 
+                    l.display.includes(searchLang)
+                );
+
                 return (
                     <div className="settings-section" id="language">
-                        <h2 className="text-2xl font-bold text-green-800 mb-5 pb-2 border-b">Language Settings</h2>
-                        <div className="mb-5">
-                            <label htmlFor="app-language" className="block mb-2 font-medium text-gray-700">App Language</label>
-                            <select
-                                id="app-language"
-                                value={language}
-                                onChange={(e) => setLanguage(e.target.value as Language)}
-                                className="w-full p-3 border rounded-lg bg-gray-50 text-gray-800"
-                            >
-                                <option value="en">English</option>
-                                <option value="hi">हिन्दी</option>
-                            </select>
+                        <h2 className="text-2xl font-bold text-green-800 mb-2">App Language</h2>
+                        <p className="text-gray-500 mb-5 pb-2 border-b">Choose the language for the entire app.</p>
+                        
+                        <div className="mb-4">
+                            <input 
+                                id="search-lang-input"
+                                type="text" 
+                                placeholder="Search language or type language name..." 
+                                value={searchLang}
+                                onChange={(e) => setSearchLang(e.target.value)}
+                                className="w-full p-4 border border-gray-300 rounded-xl bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition shadow-sm font-['Plus_Jakarta_Sans']"
+                            />
+                        </div>
+
+                        {filteredLangs.length === 0 && (
+                             <div className="p-4 bg-orange-50 text-orange-800 rounded-xl mb-4 font-medium border border-orange-200">
+                                {t('Language not available. Showing closest match.')}
+                             </div>
+                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-2 pb-10 hide-scrollbar">
+                            {(filteredLangs.length > 0 ? filteredLangs : INDIAN_LANGUAGES).map(l => (
+                                <button
+                                    key={l.code}
+                                    onClick={() => handleLanguageSelect(l.code)}
+                                    className={`flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all cursor-pointer h-24 shadow-sm ${
+                                        activeLang === l.code 
+                                        ? 'bg-green-600 border-green-600 text-white transform scale-[1.02]' 
+                                        : 'bg-white border-gray-100 text-gray-800 hover:border-green-300 hover:shadow-md'
+                                    }`}
+                                >
+                                    <span className="text-2xl font-bold font-['Plus_Jakarta_Sans'] mb-1 tracking-wide">{l.display}</span>
+                                    <span className={`text-xs font-semibold uppercase tracking-wider ${activeLang === l.code ? 'text-green-100' : 'text-gray-500'}`}>{l.name}</span>
+                                </button>
+                            ))}
                         </div>
                     </div>
                 );
@@ -132,6 +226,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ user, setUser, onBac
                                     onClick={(e) => {
                                         e.preventDefault();
                                         console.log("SettingsPage: dispatching demo intent");
+                                        localStorage.removeItem('farmily-demo-seen');
                                         window.dispatchEvent(new CustomEvent('farmily-demo-start-intent'));
                                     }}
                                     className="bg-green-100 text-green-700 px-4 py-2 rounded-lg font-semibold hover:bg-green-200 transition-colors"

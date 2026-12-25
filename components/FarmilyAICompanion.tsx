@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FarmerAIProfile, User, Message } from '../types';
+import { Message, FarmerAIProfile, User } from '../types';
 import { createFarmilyAICompanionChat, getFarmilyAIWelcomeMessage } from '../services/geminiService';
 import { BrainIcon } from './Icons';
 import { readAIProfile, writeAIProfile } from '../services/aiProfileStorage';
+import { applyLanguage } from '../src/utils/language';
 
 interface CompanionProps {
     user: User;
@@ -49,7 +50,7 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
     const [isTyping, setIsTyping] = useState(false);
     const [isRecording, setIsRecording] = useState(false);
     const [showLangMenu, setShowLangMenu] = useState(false);
-    
+
     const chatRef = useRef<any>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const sessionRestored = useRef(false);
@@ -83,7 +84,7 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
 
     const initChatAndWelcome = async () => {
         if (!profile) return;
-        
+
         chatRef.current = createFarmilyAICompanionChat(profile, pageContext, sessionRestored.current ? messages : []);
         setHasOpenedOnce(true);
 
@@ -111,11 +112,50 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
 
     const handleSend = async (text: string = input) => {
         if (!text.trim() || !profile) return;
-        
+
         const userMsg: Message = { id: Date.now().toString(), role: 'user', text: text.trim() };
         setMessages(prev => [...prev, userMsg]);
         setInput('');
         setIsTyping(true);
+
+        const textLower = text.toLowerCase().trim();
+
+        let detectedLangCode = '';
+        let detectedLangName = '';
+
+        for (const l of LANGUAGES) {
+            const pattern = new RegExp(`change language to|switch to|translate to`, 'i');
+            const hasKeyword = pattern.test(textLower);
+            const isExactMatch = textLower === l.full.toLowerCase() || textLower === l.display.toLowerCase();
+            const containsLangMatch = hasKeyword && (textLower.includes(l.full.toLowerCase()) || textLower.includes(l.display.toLowerCase()));
+
+            if (isExactMatch || containsLangMatch) {
+                detectedLangCode = l.code;
+                detectedLangName = l.display;
+                break;
+            }
+        }
+
+        if (detectedLangCode) {
+            applyLanguage(detectedLangCode);
+            const newProfile = { ...profile, languageCode: detectedLangCode };
+            setProfile(newProfile);
+            writeAIProfile(user, newProfile);
+
+            setTimeout(() => {
+                let responseText = `Done! I have switched the app to ${detectedLangName}.`;
+                if (detectedLangCode === 'hi') responseText = `हो गया! मैंने ऐप को ${detectedLangName} में बदल दिया है।`;
+                if (detectedLangCode === 'te') responseText = `పూర్తయింది! నేను యాప్‌ను ${detectedLangName}కి మార్చాను.`;
+                if (detectedLangCode === 'ta') responseText = `முடிந்தது! நான் பயன்பாட்டை ${detectedLangName}க்கு மாற்றியுள்ளேன்.`;
+                if (detectedLangCode === 'kn') responseText = `ಮುಗಿದಿದೆ! ನಾನು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ${detectedLangName}ಗೆ ಬದಲಾಯಿಸಿದ್ದೇನೆ.`;
+                if (detectedLangCode === 'mr') responseText = `झाले! मी अॅप ${detectedLangName}मध्ये बदलले आहे.`;
+
+                const botMsg: Message = { id: (Date.now() + 1).toString(), role: 'model', text: responseText };
+                setMessages(prev => [...prev, botMsg]);
+                setIsTyping(false);
+            }, 600);
+            return;
+        }
 
         try {
             if (!chatRef.current) {
@@ -140,11 +180,11 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
         const recognition = new SpeechRecognition();
         recognition.lang = getSpeechLang(profile.languageCode);
         recognition.interimResults = false;
-        
+
         recognition.onstart = () => setIsRecording(true);
         recognition.onend = () => setIsRecording(false);
         recognition.onerror = () => setIsRecording(false);
-        
+
         recognition.onresult = (event: any) => {
             const transcript = event.results[0][0].transcript;
             setInput(transcript);
@@ -182,10 +222,10 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
         for (const tool of tools) {
             if (textLower.includes(tool.key)) {
                 return (
-                    <button 
+                    <button
                         onClick={() => {
-                            handleClose(); 
-                            if(tool.id === 'sell') {
+                            handleClose();
+                            if (tool.id === 'sell') {
                                 // Assume this implies navigate tab in App
                             } else {
                                 onToolClick(tool.id);
@@ -218,7 +258,7 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
             {/* AI Companion Floating Button */}
             <AnimatePresence>
                 {!isOpen && (
-                    <motion.div 
+                    <motion.div
                         initial={{ scale: 0.8, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0.5, opacity: 0 }}
@@ -232,14 +272,14 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
                                 Farmily AI
                             </div>
                         )}
-                        
+
                         {/* Button (Agri-Bot shape) */}
                         <button
                             onClick={handleOpen}
                             className="bg-green-800 flex items-center justify-center relative shadow-lg cursor-pointer hover:bg-green-700 transition-colors"
-                            style={{ 
-                                width: '64px', 
-                                height: '64px', 
+                            style={{
+                                width: '64px',
+                                height: '64px',
                                 borderRadius: '50%',
                                 animation: 'pulse-glow 3s infinite ease-in-out',
                                 border: '2px solid rgba(134, 239, 172, 0.7)'
@@ -264,7 +304,7 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
                 {isOpen && (
                     <>
                         {/* Backdrop */}
-                        <motion.div 
+                        <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -279,7 +319,7 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
                             exit={{ scale: 0.2, opacity: 0, x: '30%', y: '40%', borderRadius: '30px 30px 5px 30px' }}
                             transition={{ type: "spring", stiffness: 260, damping: 25 }}
                             className="fixed top-1/2 left-1/2 w-[90%] max-w-[420px] h-[75%] max-h-[700px] bg-[#fdfdf9] z-[950] overflow-hidden flex flex-col shadow-2xl origin-bottom-right"
-                            style={{ 
+                            style={{
                                 backgroundImage: `radial-gradient(rgba(22, 101, 52, 0.03) 1px, transparent 1px)`,
                                 backgroundSize: '16px 16px'
                             }}
@@ -292,21 +332,21 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
                                     </div>
                                     <h3 className="font-['Playfair_Display'] font-medium text-lg">Farmily AI</h3>
                                 </div>
-                                
+
                                 <div className="flex items-center gap-3">
                                     {/* Language Switcher */}
                                     <div className="relative">
-                                        <button 
+                                        <button
                                             onClick={() => setShowLangMenu(!showLangMenu)}
                                             className="bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full text-sm font-medium transition-colors border border-white/20"
                                         >
                                             {currentLangDisplay}
                                         </button>
-                                        
+
                                         {showLangMenu && (
                                             <div className="absolute right-0 mt-2 py-2 w-32 bg-white rounded-xl shadow-xl border border-gray-100 max-h-48 overflow-y-auto">
                                                 {LANGUAGES.map(l => (
-                                                    <button 
+                                                    <button
                                                         key={l.code}
                                                         onClick={() => changeLanguage(l.code)}
                                                         className={`w-full text-left px-4 py-2 text-sm hover:bg-green-50 text-gray-800 ${profile.languageCode === l.code ? 'bg-green-50 font-bold text-green-700' : ''}`}
@@ -326,25 +366,24 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
                             </div>
 
                             {/* Conversation Area */}
-                            <motion.div 
-                                initial={{ opacity: 0 }} 
-                                animate={{ opacity: 1, transition: { delay: 0.2 } }} 
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1, transition: { delay: 0.2 } }}
                                 className="flex-1 overflow-y-auto p-4 space-y-4 font-['Plus_Jakarta_Sans']"
                             >
                                 {messages.map((msg, idx) => (
                                     <div key={msg.id || idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                        <div className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${
-                                            msg.role === 'user' 
-                                            ? 'bg-green-800 text-white rounded-br-none' 
-                                            : 'bg-white text-gray-800 rounded-bl-none border border-green-100 border-l-4 border-l-green-400'
-                                        }`}>
+                                        <div className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${msg.role === 'user'
+                                                ? 'bg-green-800 text-white rounded-br-none'
+                                                : 'bg-white text-gray-800 rounded-bl-none border border-green-100 border-l-4 border-l-green-400'
+                                            }`}>
                                             {msg.role === 'model' && (
                                                 <div className="w-4 h-4 mb-1 opacity-60"><BrainIcon /></div>
                                             )}
                                             <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{(msg.text || '').replace(/\*/g, '')}</p>
-                                            
+
                                             {msg.role === 'model' && msg.id?.startsWith('err_') && (
-                                                <button onClick={() => handleSend(messages[idx-1]?.text)} className="mt-2 text-xs font-bold text-red-500 bg-red-50 px-3 py-1 rounded-full w-full">{getT(profile.languageCode, 'retry')}</button>
+                                                <button onClick={() => handleSend(messages[idx - 1]?.text)} className="mt-2 text-xs font-bold text-red-500 bg-red-50 px-3 py-1 rounded-full w-full">{getT(profile.languageCode, 'retry')}</button>
                                             )}
 
                                             {/* Tool Injection */}
@@ -366,21 +405,21 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
                             </motion.div>
 
                             {/* Input Area */}
-                            <motion.div 
-                                initial={{ opacity: 0 }} 
+                            <motion.div
+                                initial={{ opacity: 0 }}
                                 animate={{ opacity: 1, transition: { delay: 0.2 } }}
                                 className="p-3 bg-white border-t border-gray-100 flex items-center gap-2 shrink-0"
                             >
-                                <button 
+                                <button
                                     onClick={handleMic}
                                     className={`p-3 rounded-full shrink-0 transition-colors ${isRecording ? 'bg-red-100 text-red-600 animate-pulse' : 'bg-green-50 text-green-700 hover:bg-green-100'}`}
                                 >
                                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
                                 </button>
-                                
+
                                 <div className="flex-1 bg-gray-50 rounded-full flex items-center overflow-hidden border border-gray-200 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100 transition-all">
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        type="text"
                                         value={input}
                                         onChange={(e) => setInput(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -390,7 +429,7 @@ export const FarmilyAICompanion: React.FC<CompanionProps> = ({ user, pageContext
                                     />
                                 </div>
 
-                                <button 
+                                <button
                                     onClick={() => handleSend()}
                                     disabled={!input.trim() || isTyping}
                                     className="p-3 bg-green-800 text-white rounded-full shrink-0 hover:bg-green-700 disabled:opacity-50 disabled:bg-gray-400 transition-colors"

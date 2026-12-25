@@ -17,7 +17,12 @@ const renderRichText = (text: string) => {
   });
 };
 
-export const CommunityPostCard: React.FC<{ post: FarmilyConnectPost; onToggleLike?: (postId: string) => Promise<void> | void }> = ({ post, onToggleLike }) => {
+export const CommunityPostCard: React.FC<{ 
+  post: FarmilyConnectPost; 
+  onToggleLike?: (postId: string) => Promise<void> | void;
+  isGuest?: boolean;
+  onRequireAuth?: () => void;
+}> = ({ post, onToggleLike, isGuest, onRequireAuth }) => {
   const [isLiked, setIsLiked] = useState(!!post.likedByCurrentUser);
   const [likeCount, setLikeCount] = useState(post.likes);
   const [showReplies, setShowReplies] = useState(false);
@@ -121,7 +126,7 @@ export const CommunityPostCard: React.FC<{ post: FarmilyConnectPost; onToggleLik
       {/* Interaction Row */}
       <div className="flex items-center justify-between text-[#6B4E31]/70 border-t border-[#6B4E31]/10 pt-3">
         <button 
-          onClick={handleLike}
+          onClick={isGuest ? onRequireAuth : handleLike}
           className={`flex items-center gap-1.5 transition-colors ${isLiked ? 'text-[#4A5D23]' : 'hover:text-[#4A3728]'}`}
         >
           <div className="relative w-5 h-5 flex items-center justify-center">
@@ -134,19 +139,19 @@ export const CommunityPostCard: React.FC<{ post: FarmilyConnectPost; onToggleLik
         </button>
 
         <button 
-          onClick={() => setShowReplies(!showReplies)}
+          onClick={isGuest ? onRequireAuth : () => setShowReplies(!showReplies)}
           className={`flex items-center gap-1.5 transition-colors hover:text-[#4A3728] ${showReplies ? 'text-[#4A3728]' : ''}`}
         >
           <RootBranchIcon className="w-5 h-5" />
           <span className="text-xs font-bold">{post.replies.length} Threads</span>
         </button>
 
-        <button className="flex items-center gap-1.5 transition-colors hover:text-[#4A3728]">
+        <button onClick={isGuest ? onRequireAuth : undefined} className="flex items-center gap-1.5 transition-colors hover:text-[#4A3728]">
           <ShareIcon className="w-4 h-4" />
           <span className="text-[10px] font-bold uppercase hidden sm:inline">Share</span>
         </button>
 
-        <button className="flex items-center gap-1.5 transition-colors hover:text-[#4A3728]">
+        <button onClick={isGuest ? onRequireAuth : undefined} className="flex items-center gap-1.5 transition-colors hover:text-[#4A3728]">
           <BookmarkIcon className="w-4 h-4" />
         </button>
       </div>
@@ -161,7 +166,7 @@ export const CommunityPostCard: React.FC<{ post: FarmilyConnectPost; onToggleLik
                isLast={idx === post.replies.length - 1} 
              />
           ))}
-          <button className="w-full mt-3 py-2 bg-[#fdfbf7] border border-[#6B4E31]/20 rounded-[8px] text-[11px] font-bold text-[#4A3728] hover:bg-[#6B4E31]/5 transition-colors">
+          <button onClick={isGuest ? onRequireAuth : undefined} className="w-full mt-3 py-2 bg-[#fdfbf7] border border-[#6B4E31]/20 rounded-[8px] text-[11px] font-bold text-[#4A3728] hover:bg-[#6B4E31]/5 transition-colors">
             Add to thread...
           </button>
         </div>

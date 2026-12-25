@@ -242,6 +242,31 @@ export const SOSButton: React.FC<{ user: any, locationInfo: any, onToolClick?: (
                                 whileHover={{ filter: 'brightness(0.95)' }}
                                 onClick={() => {
                                     setStatus('idle');
+                                    window.dispatchEvent(new CustomEvent('farmily-navigate-language-settings'));
+                                }}
+                                className="w-full bg-[#F0FDF4] border-[1.5px] border-[#16A34A] rounded-xl h-[72px] flex items-center px-4 mb-3 text-left"
+                            >
+                                <div className="w-10 h-10 rounded-full bg-[#DCFCE7] flex items-center justify-center mr-4 shrink-0">
+                                    <svg className="w-5 h-5 text-[#16A34A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M4 5h7" />
+                                        <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+                                        <path d="M5 9c0 2.144 2.952 3.908 6.7 4" />
+                                        <path d="M12 20l4 -9l4 9" />
+                                        <path d="M19.1 18h-6.2" />
+                                    </svg>
+                                </div>
+                                <div className="flex-1">
+                                    <div className="font-['Plus_Jakarta_Sans'] font-bold text-[#15803D] text-base">{t('Change Language')}</div>
+                                    <div className="text-[#16a34a]/90 text-xs font-medium font-['Plus_Jakarta_Sans']">{t('English, हिन्दी, తెలుగు')}</div>
+                                </div>
+                            </motion.button>
+
+                            <motion.button 
+                                whileTap={{ scale: 0.97 }}
+                                whileHover={{ filter: 'brightness(0.95)' }}
+                                onClick={() => {
+                                    setStatus('idle');
                                     if (onToolClick) onToolClick('emergency');
                                 }}
                                 className="w-full bg-[#FFF0F0] border-[1.5px] border-[#D32F2F] rounded-xl h-[72px] flex items-center px-4 mb-5 text-left"

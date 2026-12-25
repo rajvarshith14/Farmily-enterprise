@@ -134,6 +134,16 @@ export const ProfilePage: React.FC<{
         }
     }, [user, userRole]);
 
+    useEffect(() => {
+        const handleSettingsLang = () => {
+            setView('settings');
+            setTimeout(() => {
+                window.dispatchEvent(new CustomEvent('farmily-focus-language'));
+            }, 100);
+        };
+        window.addEventListener('farmily-open-settings-language', handleSettingsLang);
+        return () => window.removeEventListener('farmily-open-settings-language', handleSettingsLang);
+    }, []);
 
     const handleSaveProfile = async (updatedProfile: any) => {
         try {

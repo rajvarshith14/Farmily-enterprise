@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SeedRateCalculatorIcon, QuestionMarkCircleIcon } from './Icons';
 import { getSeedRateAdvice } from '../services/geminiService';
-import { SeedRateAdvice, FarmerAIProfile } from '../types';
+import { SeedRateAdvice, FarmerAIProfile, User } from '../types';
 import { useTranslation } from '../contexts/LanguageContext';
 import { InlineAIGuidance } from './InlineAIGuidance';
 import { TutorialOverlay } from './tutorial/TutorialOverlay';
@@ -9,6 +9,7 @@ import { TutorialOverlay } from './tutorial/TutorialOverlay';
 interface SeedRateCalculatorModalProps {
     onClose: () => void;
     userCrops: string[];
+    user?: User;
 }
 
 const Tooltip: React.FC<{ text: string }> = ({ text }) => (
@@ -20,10 +21,11 @@ const Tooltip: React.FC<{ text: string }> = ({ text }) => (
     </div>
 );
 
-export const SeedRateCalculatorModal: React.FC<SeedRateCalculatorModalProps> = ({ onClose, userCrops }) => {
+export const SeedRateCalculatorModal: React.FC<SeedRateCalculatorModalProps> = ({ onClose, userCrops, user }) => {
     const { t } = useTranslation();
 
     const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
+        if (user?.aiProfile) return user.aiProfile;
         const stored = localStorage.getItem('farmily_ai_profile');
         return stored ? JSON.parse(stored) : null;
     });
@@ -97,21 +99,23 @@ export const SeedRateCalculatorModal: React.FC<SeedRateCalculatorModalProps> = (
 
                     <div>
                         <div className="flex items-center mb-1">
-                            <label htmlFor="seedCrop" className="block text-sm font-medium text-gray-700">Select Crop <span className="text-xs text-green-600 font-normal ml-2">(Prefilled)</span></label>
+                            <label htmlFor="seedCrop" className="block text-sm font-medium text-gray-700">Select Crop</label>
                             <Tooltip text={t('tooltips.seedRateCalc.selectCrop')} />
                         </div>
                         <select id="seedCrop" onFocus={() => setFocusedInput('crop')} onBlur={() => setFocusedInput(null)} value={crop} onChange={e => setCrop(e.target.value)} className={inputStyle}>
                             {userCrops.map(c => <option key={c}>{c}</option>)}
                             <option>Other</option>
                         </select>
+                        {userProfile?.mainCrop === crop && <span className="inline-block mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                         {focusedInput === 'crop' && <p className="text-xs text-amber-600 mt-1 fade-in">{t('tooltips.seedRateCalc.selectCrop')}</p>}
                     </div>
                     <div>
                          <div className="flex items-center mb-1">
-                            <label htmlFor="seedArea" className="block text-sm font-medium text-gray-700">Field Area (acres) <span className="text-xs text-green-600 font-normal ml-2">(Prefilled)</span></label>
+                            <label htmlFor="seedArea" className="block text-sm font-medium text-gray-700">Field Area (acres)</label>
                             <Tooltip text={t('tooltips.seedRateCalc.area')} />
                         </div>
                         <input type="number" id="seedArea" onFocus={() => setFocusedInput('area')} onBlur={() => setFocusedInput(null)} value={area} onChange={e => setArea(e.target.value)} min="0.1" step="0.1" className={inputStyle} />
+                        {userProfile?.landSize?.toString() === area && <span className="inline-block mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                         {focusedInput === 'area' && <p className="text-xs text-amber-600 mt-1 fade-in">{t('tooltips.seedRateCalc.area')}</p>}
                     </div>
                     <div>

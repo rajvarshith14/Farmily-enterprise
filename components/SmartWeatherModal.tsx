@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
-import { LocationInfo, WeatherData, FarmingAdvice, WeatherCondition, FarmerAIProfile } from '../types';
+import { LocationInfo, WeatherData, FarmingAdvice, WeatherCondition, FarmerAIProfile, User } from '../types';
 import { fetchWeatherData, getSmartWeatherAdvice, geocodeCity } from '../services/geminiService';
 import { SunIcon, CloudIcon, RainIcon, StormIcon, SunCloudIcon, WindIcon, WeatherIconTool, EmergencyIcon, LocationIcon, AlertIcon, BackArrowIcon, CalendarIcon, DropletIcon, ShieldCheckIcon, LeafIcon, BookOpenIcon } from './Icons';
 import { useTranslation } from '../contexts/LanguageContext';
@@ -75,9 +75,10 @@ const WeatherEffects: React.FC<{ condition: string; temp: number }> = ({ conditi
     return null;
 };
 
-export const SmartWeatherModal: React.FC<{ onClose: () => void; locationInfo: LocationInfo | null; onToolClick: (id: string) => void; onLocationUpdate: (location: LocationInfo) => void }> = ({ onClose, locationInfo, onToolClick, onLocationUpdate }) => {
+export const SmartWeatherModal: React.FC<{ onClose: () => void; locationInfo: LocationInfo | null; onToolClick: (id: string) => void; onLocationUpdate: (location: LocationInfo) => void; user?: User }> = ({ onClose, locationInfo, onToolClick, onLocationUpdate, user }) => {
     const { t } = useTranslation();
     const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
+        if (user?.aiProfile) return user.aiProfile;
         const stored = localStorage.getItem('farmily_ai_profile');
         return stored ? JSON.parse(stored) : null;
     });
@@ -318,6 +319,7 @@ export const SmartWeatherModal: React.FC<{ onClose: () => void; locationInfo: Lo
                                 <div className="flex items-center">
                                     <LocationIcon className="w-3.5 h-3.5 mr-1 text-sky-500" />
                                     {currentLocation?.city || 'Detecting...'}
+                                    {userProfile?.district && currentLocation?.city === userProfile.district && <span className="ml-2 inline-block bg-green-100/50 text-green-700 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                                 </div>
                                 <button onClick={() => setShowPermissionModal(true)} className="text-sky-600 underline">Change Location</button>
                             </div>
@@ -400,6 +402,7 @@ export const SmartWeatherModal: React.FC<{ onClose: () => void; locationInfo: Lo
                                                 <select value={selectedCrop} onChange={e => setSelectedCrop(e.target.value)} className="w-full bg-slate-50 border border-slate-200 text-sm font-bold text-slate-700 rounded-xl p-3 outline-none focus:border-sky-500 transition-colors">
                                                     {allCrops.map(c => <option key={c} value={c}>{c}</option>)}
                                                 </select>
+                                                {userProfile?.mainCrop === selectedCrop && <span className="inline-block mt-1 bg-green-100/50 text-green-700 text-[10px] px-2 py-0.5 rounded font-bold border border-green-200">From your profile</span>}
                                             </div>
                                             <div className="flex-1">
                                                 <label className="text-xs font-black text-slate-800 uppercase tracking-wider mb-1.5 flex items-center"><BookOpenIcon className="w-3.5 h-3.5 mr-1 text-amber-500" /> Growth Stage</label>

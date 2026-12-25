@@ -170,7 +170,7 @@ export const InlineVoiceAssistant: React.FC<{
     };
 
     return (
-        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center z-[100]">
+        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center z-10">
             {/* The microphone button */}
             <button
                 className={`p-2.5 rounded-full outline-none transition-all ${
@@ -192,7 +192,7 @@ export const InlineVoiceAssistant: React.FC<{
 
             {/* Floating label */}
             {(state === 'listening' || state === 'processing' || state === 'error') && (
-                <div className="absolute bottom-[calc(100%+12px)] right-0 whitespace-nowrap bg-gray-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2 pointer-events-none z-[110]" style={{ animation: 'fade-in 0.2s ease-out' }}>
+                <div className="absolute bottom-[calc(100%+12px)] right-0 whitespace-nowrap bg-gray-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2 pointer-events-none z-20" style={{ animation: 'fade-in 0.2s ease-out' }}>
                     {state === 'listening' && (
                         <>
                             <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
@@ -217,7 +217,7 @@ export const InlineVoiceAssistant: React.FC<{
 
             {/* Answer card (stays 6 seconds) */}
             {state === 'answer' && (
-                <div className="absolute bottom-[calc(100%+16px)] right-0 w-[280px] sm:w-[320px] bg-white text-gray-800 text-sm font-medium px-4 py-3 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-gray-100 origin-bottom-right z-[110]" style={{ animation: 'slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+                <div className="absolute bottom-[calc(100%+16px)] right-0 w-[280px] sm:w-[320px] bg-white text-gray-800 text-sm font-medium px-4 py-3 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-gray-100 origin-bottom-right z-20" style={{ animation: 'slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
                     <div className="flex gap-3">
                         <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
                             <MicrophoneIcon className="w-4 h-4 text-green-600" />

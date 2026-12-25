@@ -428,9 +428,9 @@ export const SellPage: React.FC<SellPageProps> = ({ locationInfo, user: currentU
         <div className="bg-gray-50">
             <header className="bg-gradient-to-r from-green-700 to-green-600 p-4 flex items-center justify-between shadow-md sticky top-0 z-20">
                 <div className="flex items-center space-x-3 flex-1">
-                    <div className="relative">
-                        <img src={currentUser?.profileImage || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"} alt="Farmer" className="w-12 h-12 rounded-full border-2 border-white" />
-                        <span className="absolute bottom-0 right-0 bg-yellow-400 text-xs font-bold px-1 rounded-full">PRO</span>
+                    <div className="relative flex-shrink-0 min-w-[40px]">
+                        <img src={currentUser?.profileImage || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"} alt="Farmer" className="w-[40px] h-[40px] md:w-12 md:h-12 min-w-[40px] md:min-w-[48px] flex-shrink-0 rounded-full border-2 border-white object-cover" />
+                        <span className="absolute bottom-0 right-[-4px] md:right-0 bg-yellow-400 text-[10px] md:text-xs font-bold px-1 rounded-full z-10">PRO</span>
                     </div>
                     <div className="text-white">
                         <div className="font-bold">{currentUser?.name}</div>

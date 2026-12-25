@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CropRotationPlannerIcon, QuestionMarkCircleIcon } from './Icons';
 import { getCropRotationPlan } from '../services/geminiService';
-import { CropRotationPlan, FarmerAIProfile } from '../types';
+import { CropRotationPlan, FarmerAIProfile, User } from '../types';
 import { useTranslation } from '../contexts/LanguageContext';
 import { InlineAIGuidance } from './InlineAIGuidance';
 import { TutorialOverlay } from './tutorial/TutorialOverlay';
@@ -9,6 +9,7 @@ import { TutorialOverlay } from './tutorial/TutorialOverlay';
 interface CropRotationPlannerModalProps {
     onClose: () => void;
     userCrops: string[];
+    user?: User;
 }
 
 const fieldIssueOptions = [
@@ -29,10 +30,11 @@ const Tooltip: React.FC<{ text: string }> = ({ text }) => (
     </div>
 );
 
-export const CropRotationPlannerModal: React.FC<CropRotationPlannerModalProps> = ({ onClose, userCrops }) => {
+export const CropRotationPlannerModal: React.FC<CropRotationPlannerModalProps> = ({ onClose, userCrops, user }) => {
     const { t } = useTranslation();
 
     const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
+        if (user?.aiProfile) return user.aiProfile;
         const stored = localStorage.getItem('farmily_ai_profile');
         return stored ? JSON.parse(stored) : null;
     });
@@ -119,12 +121,13 @@ export const CropRotationPlannerModal: React.FC<CropRotationPlannerModalProps> =
                     {/* Current Setup */}
                     <div className="space-y-1">
                         <label className="text-xs font-bold text-gray-600 uppercase tracking-widest flex items-center">
-                            Anchor Crop <span className="text-xs text-blue-600 font-normal normal-case ml-2">(Prefilled)</span>
+                            Anchor Crop
                         </label>
                         <select id="tutorial-rot-crop" onFocus={() => setFocusedInput('crop')} onBlur={() => setFocusedInput(null)} value={currentCrop} onChange={e => setCurrentCrop(e.target.value)} className="w-full p-4 rounded-xl bg-gray-50 border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-amber-500 font-bold text-gray-800 shadow-sm">
                             {userCrops.map(c => <option key={c}>{c}</option>)}
                             <option>Other Crop Context</option>
                         </select>
+                        {userProfile?.mainCrop === currentCrop && <span className="inline-block mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold">From your profile</span>}
                         {focusedInput === 'crop' && <p className="text-xs text-amber-600 mt-1 fade-in">{t('tooltips.cropRotation.currentCrop')}</p>}
                     </div>
 

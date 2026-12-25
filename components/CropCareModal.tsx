@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LocationInfo, CropCareGuide } from '../types';
+import { LocationInfo, CropCareGuide, FarmerAIProfile, User } from '../types';
 import { getAIWeatherAdjustedCropCareGuide, fetchWeatherData } from '../services/geminiService';
 import { CropCareIcon } from './Icons';
 import { useTranslation } from '../contexts/LanguageContext';
@@ -18,9 +18,33 @@ export const CropCareModal: React.FC<{
     onClose: () => void;
     locationInfo: LocationInfo | null;
     onConsultDoctor: () => void;
-}> = ({ onClose, locationInfo, onConsultDoctor }) => {
+    user?: User;
+}> = ({ onClose, locationInfo, onConsultDoctor, user }) => {
     const [selectedCategory, setSelectedCategory] = useState<keyof typeof allCrops | ''>('Vegetables');
     const [selectedCrop, setSelectedCrop] = useState('Tomato');
+
+    const [userProfile, setUserProfile] = useState<FarmerAIProfile | null>(() => {
+        if (user?.aiProfile) return user.aiProfile;
+        const stored = localStorage.getItem('farmily_ai_profile');
+        return stored ? JSON.parse(stored) : null;
+    });
+
+    useEffect(() => {
+        if (userProfile?.mainCrop) {
+            let foundCategory: keyof typeof allCrops | '' = '';
+            for (const [cat, crops] of Object.entries(allCrops)) {
+                if ((crops as string[]).includes(userProfile.mainCrop)) {
+                    foundCategory = cat as keyof typeof allCrops;
+                    break;
+                }
+            }
+            if (foundCategory) {
+                setSelectedCategory(foundCategory);
+                setSelectedCrop(userProfile.mainCrop);
+            }
+        }
+    }, [userProfile]);
+
     const [guide, setGuide] = useState<CropCareGuide | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -159,18 +183,21 @@ export const CropCareModal: React.FC<{
                         >
                             {Object.keys(allCrops).map(cat => <option key={cat} value={cat}>{cat}</option>)}
                         </select>
-                        <select
-                            id="tutorial-care-crop"
-                            value={selectedCrop}
-                            onChange={(e) => {
-                                setSelectedCrop(e.target.value);
-                                setGuide(null); // Reset guide on crop change
-                            }}
-                            className="w-full p-2 border rounded-lg bg-white text-gray-900"
-                        >
-                            <option value="">-- Select Crop --</option>
-                            {selectedCategory && allCrops[selectedCategory] ? allCrops[selectedCategory].map((crop: string) => <option key={crop} value={crop}>{crop}</option>) : null}
-                        </select>
+                        <div className="flex flex-col">
+                            <select
+                                id="tutorial-care-crop"
+                                value={selectedCrop}
+                                onChange={(e) => {
+                                    setSelectedCrop(e.target.value);
+                                    setGuide(null); // Reset guide on crop change
+                                }}
+                                className="w-full p-2 border rounded-lg bg-white text-gray-900"
+                            >
+                                <option value="">-- Select Crop --</option>
+                                {selectedCategory && allCrops[selectedCategory] ? allCrops[selectedCategory].map((crop: string) => <option key={crop} value={crop}>{crop}</option>) : null}
+                            </select>
+                            {userProfile?.mainCrop === selectedCrop && <span className="mt-1 bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded font-bold w-[max-content]">From your profile</span>}
+                        </div>
                     </div>
                     <button
                         id="tutorial-care-btn"
