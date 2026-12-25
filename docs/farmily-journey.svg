@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title description">
+  <title id="title">The Farmily journey</title>
+  <desc id="description">Farmers list produce for customers, orders move to delivery partners, and farmers connect with experts, storage partners, learning, and community.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0fdf4"/>
+      <stop offset="1" stop-color="#ecfeff"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15803d"/>
+      <stop offset="1" stop-color="#166534"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#14532d" flood-opacity=".12"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#4b8b61"/>
+    </marker>
+    <marker id="arrowLight" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#79a98a"/>
+    </marker>
+    <style>
+      text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+      .title{font-size:18px;font-weight:700;fill:#163b25}
+      .body{font-size:14px;fill:#476052}
+      .small{font-size:12px;fill:#557363}
+      .line{fill:none;stroke:#4b8b61;stroke-width:3;marker-end:url(#arrow)}
+      .branch{fill:none;stroke:#79a98a;stroke-width:2.5;stroke-dasharray:7 6;marker-end:url(#arrowLight)}
+    </style>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#bg)"/>
+  <text x="56" y="55" font-size="13" font-weight="700" letter-spacing="2" fill="#3f7651">ONE JOURNEY · MANY ROLES</text>
+  <text x="56" y="88" font-size="25" font-weight="750" fill="#163b25">From growing to getting it where it needs to go</text>
+
+  <!-- Main farm-to-customer-to-delivery flow -->
+  <path class="line" d="M337 190H422"/>
+  <path class="line" d="M677 190H762"/>
+  <path class="line" d="M1017 190H1072"/>
+
+  <g filter="url(#shadow)">
+    <rect x="68" y="132" width="269" height="116" rx="18" fill="white" stroke="#b8dcc1" stroke-width="2"/>
+    <rect x="423" y="132" width="254" height="116" rx="18" fill="white" stroke="#b8dcc1" stroke-width="2"/>
+    <rect x="763" y="132" width="254" height="116" rx="18" fill="white" stroke="#b8dcc1" stroke-width="2"/>
+    <rect x="1073" y="132" width="82" height="116" rx="18" fill="url(#green)"/>
+  </g>
+  <text x="94" y="169" font-size="25">🌾</text>
+  <text class="title" x="132" y="166">Farmer</text>
+  <text class="body" x="94" y="198">Plan crops · get guidance</text>
+  <text class="body" x="94" y="220">Create a produce listing</text>
+
+  <text x="448" y="169" font-size="25">🧺</text>
+  <text class="title" x="486" y="166">Customer</text>
+  <text class="body" x="449" y="198">Discover produce and farmers</text>
+  <text class="body" x="449" y="220">Explore the cart and order flow</text>
+
+  <text x="788" y="169" font-size="25">📦</text>
+  <text class="title" x="826" y="166">Order journey</text>
+  <text class="body" x="789" y="198">A prototype hand-off connects</text>
+  <text class="body" x="789" y="220">discovery with delivery workflows</text>
+
+  <text x="1093" y="177" font-size="25">🚚</text>
+  <text x="1088" y="211" font-size="12" font-weight="700" fill="white">DELIVERY</text>
+
+  <!-- Partner and support connections -->
+  <path class="branch" d="M201 248V320H262"/>
+  <path class="branch" d="M201 320H527"/>
+  <path class="branch" d="M201 320H792"/>
+  <path class="branch" d="M201 320H1057"/>
+  <g filter="url(#shadow)">
+    <rect x="68" y="349" width="255" height="105" rx="16" fill="white" stroke="#d1e5d5"/>
+    <rect x="354" y="349" width="255" height="105" rx="16" fill="white" stroke="#d1e5d5"/>
+    <rect x="640" y="349" width="255" height="105" rx="16" fill="white" stroke="#d1e5d5"/>
+    <rect x="926" y="349" width="229" height="105" rx="16" fill="white" stroke="#d1e5d5"/>
+  </g>
+  <text x="91" y="386" font-size="22">🧑‍🔬</text>
+  <text class="title" x="126" y="384">Agricultural experts</text>
+  <text class="small" x="91" y="415">Triage, consultation, knowledge</text>
+  <text class="small" x="91" y="435">and farmer-support workflows</text>
+
+  <text x="377" y="386" font-size="22">🏬</text>
+  <text class="title" x="412" y="384">Storage partners</text>
+  <text class="small" x="377" y="415">Review and respond to sample</text>
+  <text class="small" x="377" y="435">farmer storage requests</text>
+
+  <text x="663" y="386" font-size="22">📚</text>
+  <text class="title" x="698" y="384">Learning</text>
+  <text class="small" x="663" y="415">Explore farming resources,</text>
+  <text class="small" x="663" y="435">market context and calendars</text>
+
+  <text x="949" y="386" font-size="22">💬</text>
+  <text class="title" x="984" y="384">Community</text>
+  <text class="small" x="949" y="415">Share experiences and</text>
+  <text class="small" x="949" y="435">learn from one another</text>
+
+  <text x="56" y="490" font-size="12" fill="#718679">Conceptual product journey · some partner, order, and data flows are simulated in this prototype.</text>
+</svg>

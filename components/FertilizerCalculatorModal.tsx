@@ -11,14 +11,26 @@ import { TutorialOverlay } from './tutorial/TutorialOverlay';
 
 const allCrops = ["Tomato", "Paddy (Rice)", "Wheat", "Maize", "Cotton", "Sugarcane", "Onion", "Potato"];
 
-const Tooltip: React.FC<{ text: string }> = ({ text }) => (
-    <div className="relative group flex items-center ml-1.5">
-        <QuestionMarkCircleIcon className="w-4 h-4 text-gray-400 cursor-help" />
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-gray-800 text-white text-xs rounded py-2 px-3 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none shadow-lg">
-            {text}
+const Tooltip: React.FC<{ text: string }> = ({ text }) => {
+    const [isOpen, setIsOpen] = React.useState(false);
+
+    return (
+        <div className="relative group flex items-center ml-1.5">
+            <button
+                type="button"
+                aria-label="Show help information"
+                aria-expanded={isOpen}
+                onClick={() => setIsOpen((open) => !open)}
+                className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
+            >
+                <QuestionMarkCircleIcon className="w-4 h-4 text-gray-400 cursor-help" />
+            </button>
+            <div role="tooltip" className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-gray-800 text-white text-xs rounded py-2 px-3 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity duration-300 pointer-events-none shadow-lg ${isOpen ? 'opacity-100 visible' : ''}`}>
+                {text}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 export const FertilizerCalculatorModal: React.FC<{ onClose: () => void; user?: User }> = ({ onClose, user }) => {
     const { t } = useTranslation();
