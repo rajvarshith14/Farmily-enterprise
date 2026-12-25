@@ -875,7 +875,7 @@ const App: React.FC = () => {
 
       {activeModal === 'cart' && <CartModal cart={cart} onClose={() => setActiveModal(null)} onUpdateQuantity={(id, q) => setCart(prev => prev.map(item => item.product.id === id ? { ...item, quantity: q } : item).filter(item => item.quantity > 0))} onRemove={(id) => setCart(prev => prev.filter(item => item.product.id !== id))} />}
       {activeModal === 'promo-video' && <PromoVideoGeneratorModal onClose={() => setActiveModal(null)} />}
-      {activeModal === 'voice-assistant' && <VoiceAssistantModal onClose={() => setActiveModal(null)} onNavigate={(tab) => { setActiveTab(tab as any); setActiveModal(null); }} />}
+      {activeModal === 'voice-assistant' && <VoiceAssistantModal onClose={() => setActiveModal(null)} onNavigate={(tab) => { setActiveTab(tab as any); setActiveModal(null); }} user={user} locationInfo={locationInfo} language={language} />}
       {activeModal === 'share-story' && <ShareStoryModal onClose={() => setActiveModal(null)} allCrops={{ Vegetables: ['Tomato', 'Onion'], Grains: ['Wheat', 'Paddy'] }} />}
       {activeModal === 'price-advisor' && <AIPriceAdvisorModal onClose={() => setActiveModal(null)} city={locationInfo?.city && locationInfo.city !== 'Location Not Found' ? locationInfo.city : 'Pune'} user={user} />}
       {activeModal === 'crop-doctor' && <CropDoctorChatModal onClose={() => setActiveModal(null)} />}
@@ -884,7 +884,7 @@ const App: React.FC = () => {
       {activeModal === 'opportunity' && <OpportunityMatrixModal onClose={() => setActiveModal(null)} city={locationInfo?.city && locationInfo.city !== 'Location Not Found' ? locationInfo.city : 'Unknown City'} />}
       {activeModal === 'eco-audit' && <SustainabilityAuditModal onClose={() => setActiveModal(null)} />}
       {activeModal === 'govt-schemes' && <GovtSchemesModal onClose={() => setActiveModal(null)} />}
-      {activeModal === 'mandi-prices' && <MandiPricesModal onClose={() => setActiveModal(null)} onNavigate={(tab) => { setActiveTab(tab as any); setActiveModal(null); }} onOpenTool={(tool) => { setActiveModal(tool as any); }} locationInfo={locationInfo} user={user} />}
+      {activeModal === 'mandi-prices' && <MandiPricesModal onClose={() => setActiveModal(null)} locationInfo={locationInfo} user={user} />}
       {activeModal === 'seed-rate-calculator' && <SeedRateCalculatorModal onClose={() => setActiveModal(null)} userCrops={['Tomato', 'Paddy']} user={user} />}
       {activeModal === 'middleman-check' && <MiddlemanPriceCheckModal onClose={() => setActiveModal(null)} locationInfo={locationInfo} />}
       {activeModal === 'weather' && <SmartWeatherModal onClose={() => setActiveModal(null)} locationInfo={locationInfo} onToolClick={handleToolClick} onLocationUpdate={setLocationInfo} user={user} />}

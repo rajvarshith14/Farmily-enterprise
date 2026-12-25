@@ -130,7 +130,7 @@ export const InteractiveSearchBar: React.FC<{
 
                 {/* Embedded Voice Button */}
                 {user && onNavigate && language ? (
-                    <InlineVoiceAssistant user={user} locationInfo={locationInfo || null} language={language} onNavigate={onNavigate} />
+                    <InlineVoiceAssistant user={user} locationInfo={locationInfo || null} language={language as any} onNavigate={onNavigate} />
                 ) : onVoiceClick ? (
                     <div className="absolute right-2 top-1/2 -translate-y-1/2">
                         <button

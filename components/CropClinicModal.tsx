@@ -49,6 +49,9 @@ export const CropClinicModal: React.FC<CropClinicModalProps> = ({ onClose, onDis
         setClinicStep('instant_scan');
         try {
             const result = await diagnoseCropWithImages(base64, "Please diagnose this crop image holistically.");
+            if (!result || !result.quick_diagnosis) {
+                throw new Error("Diagnosis failed or returned empty data.");
+            }
             setDiagnosis(result);
             setClinicStep('results');
         } catch (err) {
@@ -315,7 +318,7 @@ export const CropClinicModal: React.FC<CropClinicModalProps> = ({ onClose, onDis
                                         <AlertIcon className="w-4 h-4 mr-1.5" /> First 24 Hours Action Plan
                                     </h4>
                                     <ul className="space-y-1.5">
-                                        {diagnosis.action_plan.map((action, i) => (
+                                        {diagnosis.action_plan?.map((action, i) => (
                                             <li key={i} className="flex items-start text-xs font-medium">
                                                 <div className="mt-0.5 mr-2 w-2 h-2 rounded-full bg-white border border-current shadow-inner flex-shrink-0"></div>
                                                 <span className="leading-snug">{action}</span>
@@ -332,7 +335,7 @@ export const CropClinicModal: React.FC<CropClinicModalProps> = ({ onClose, onDis
                                         <LeafIcon className="w-4 h-4 mr-2 text-emerald-500" /> Professional Treatment
                                     </h4>
                                     <div className="space-y-3">
-                                        {diagnosis.treatment_options.map((opt, i) => (
+                                        {diagnosis.treatment_options?.map((opt, i) => (
                                             <div key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-100">
                                                 <span className={`inline-block px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-wider mb-1.5 ${opt.type === 'Organic' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
                                                     {opt.type} Protocol

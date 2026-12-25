@@ -6,10 +6,6 @@ const resolveApiBase = () => {
     return explicitBase.replace(/\/$/, "");
   }
 
-  if (typeof window !== "undefined" && window.location.port === "3000") {
-    return `${window.location.protocol}//${window.location.hostname}:4000/api`;
-  }
-
   return "/api";
 };
 

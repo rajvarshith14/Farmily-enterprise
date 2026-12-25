@@ -28,6 +28,7 @@
   },
   "exclude": [
     "dist",
-    "improvements"
+    "improvements",
+    "landing page"
   ]
 }

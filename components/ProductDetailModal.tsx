@@ -64,7 +64,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
 
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-40 z-40 flex flex-col justify-end" onClick={onClose}>
+        <div className="fixed inset-0 bg-black bg-opacity-40 z-[60] flex flex-col justify-end" onClick={onClose}>
             <div 
                 className="bg-white rounded-t-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-slide-up" 
                 onClick={e => e.stopPropagation()}

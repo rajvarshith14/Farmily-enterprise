@@ -2,7 +2,7 @@
 import { callAI } from '../src/utils/aiWithFallback';
 import { MandiData, WeatherData, FarmingAdvice, WeatherCondition, LocationInfo, FertilizerRecommendation, IrrigationAdvice, SeedRateAdvice, HarvestPlan, SoilHealthAnalysis, CropRotationPlan, AIPriceAdvisorResult, CropDiagnosisResult, ProfitArbitrageResult, OpportunityMatrixResult, SustainabilityAuditResult, CropScheduleData, CropCareGuide, FarmerAIProfile, Message } from '../types';
 
-const CORE_MODEL = 'gemini-3-flash-preview';
+const CORE_MODEL = 'gemini-2.5-flash';
 
 export const ai = {
     models: {
@@ -11,7 +11,9 @@ export const ai = {
             let sysInst = request.config?.systemInstruction || '';
             let userMsg = request.contents;
             
-            let text = await callAI(sysInst, userMsg, [], isImage);
+            let configCopy = { ...request.config };
+            delete configCopy.systemInstruction;
+            let text = await callAI(sysInst, userMsg, [], isImage, configCopy);
             
             return { 
                 text, 

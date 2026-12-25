@@ -40,7 +40,7 @@ async function translateText(textKey, lang) {
     return errorTranslations['en'];
 }
 
-export async function callAI(systemPrompt, userMessage, conversationHistory = [], supportsImages = false) {
+export async function callAI(systemPrompt, userMessage, conversationHistory = [], supportsImages = false, extraConfig = {}) {
     let lang = 'en';
     try {
         const stored = localStorage.getItem('farmily_ai_profile');
@@ -48,11 +48,11 @@ export async function callAI(systemPrompt, userMessage, conversationHistory = []
             const profile = JSON.parse(stored);
             if (profile.languageCode) lang = profile.languageCode;
         }
-    } catch (e) {}
+    } catch (e) { }
 
     // Extract raw text for single-turn calls or multi-turn
     let finalSystemPrompt = systemPrompt || '';
-    
+
     // Some of the existing code passes everything in userMessage with "System: ..." prepended.
     // If we have a system prompt, we will configure it. Otherwise default empty.
 
@@ -76,7 +76,7 @@ export async function callAI(systemPrompt, userMessage, conversationHistory = []
     let geminiUserMessagePayload;
     if (supportsImages) {
         // userMessage is already expected to be { parts: [...] } or array of parts
-        geminiUserMessagePayload = Array.isArray(userMessage) ? userMessage : (userMessage.parts ? userMessage.parts : [{text: typeof userMessage === "string" ? userMessage : JSON.stringify(userMessage)}]);
+        geminiUserMessagePayload = Array.isArray(userMessage) ? userMessage : (userMessage.parts ? userMessage.parts : [{ text: typeof userMessage === "string" ? userMessage : JSON.stringify(userMessage) }]);
     } else {
         geminiUserMessagePayload = [{ text: typeof userMessage === 'string' ? userMessage : JSON.stringify(userMessage) }];
         groqMessages.push({ role: 'user', content: typeof userMessage === 'string' ? userMessage : JSON.stringify(userMessage) });
@@ -84,24 +84,24 @@ export async function callAI(systemPrompt, userMessage, conversationHistory = []
 
     try {
         // Construct the call
-        let generateConfig = { model: 'gemini-1.5-flash' };
-        
+        let generateConfig = { model: 'gemini-2.5-flash' };
+
         let contentsPayload = [];
         if (geminiHistory.length > 0) {
             contentsPayload = [...geminiHistory, { role: 'user', parts: geminiUserMessagePayload }];
         } else {
             // No history, direct parts
-            contentsPayload = { parts: geminiUserMessagePayload };
+            contentsPayload = [{ role: 'user', parts: geminiUserMessagePayload }];
         }
 
-        const configOpts = {};
+        let configOpts = { ...extraConfig };
         if (finalSystemPrompt) {
             configOpts.systemInstruction = finalSystemPrompt;
         }
 
         // We check if previous tools used JSON mode - many do, but maybe not all. We will allow Groq/Gemini to natively parse out JSON if the prompt asks for it.
         const result = await ai.models.generateContent({
-            model: 'gemini-1.5-flash',
+            model: 'gemini-2.5-flash',
             contents: contentsPayload,
             config: configOpts
         });
