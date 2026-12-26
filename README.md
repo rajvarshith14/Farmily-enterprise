@@ -1,153 +1,227 @@
 <div align="center">
-   <img width="180" alt="Farmily logo" src="public/logos/Farmily.png" />
-</div>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=130&section=header" alt="" width="100%" />
+
+<img width="150" alt="Farmily logo" src="public/logos/Farmily.png" />
 
 # Farmily
 
-### Empower every link in the farm-to-market journey.
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1200&color=2E7D32&center=true&vCenter=true&width=760&lines=Empower+every+link+in+the+farm-to-market+journey.;Farmers%2C+customers%2C+experts%2C+delivery+and+storage.;One+connected+journey.+Five+roles.+Built+farmer-first.)](https://github.com/rajvarshith14/farmily-enterprise)
 
-**Farmily is a farmer-first, multi-stakeholder agriculture platform prototype.** It brings farm planning, AI-assisted guidance, produce discovery, and partner workflows together—so farmers, customers, experts, delivery partners, and storage partners can take part in one connected journey.
+[![React](https://img.shields.io/badge/React_19-149eca?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript_5.8-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite_6-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
+![Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)
 
-> 🌱 **Our motivation:** Useful information and market access should be easier to reach, whatever your role in agriculture.
+### 📄 This project has a research paper
 
-[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)](https://vite.dev/)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-![Project status](https://img.shields.io/badge/status-prototype-orange)
+[![IEEE Xplore](https://img.shields.io/badge/Read_the_paper_on-IEEE_Xplore-00629B?style=for-the-badge&logo=ieee&logoColor=white)](https://ieeexplore.ieee.org/abstract/document/11594224)
+
+*Presented at IEEE CICN 2026*
+
+**[The idea](#-the-idea-in-30-seconds)** · **[Journey](#️-the-farmily-journey)** · **[Roles](#-who-farmily-is-built-for)** · **[Features](#-features-at-a-glance)** · **[Run it](#-get-started)** · **[What's next](#-this-is-not-the-final-version)**
+
+</div>
 
 ---
 
-## Contents
+## 🌱 The idea in 30 seconds
 
-- [Why Farmily?](#why-farmily)
-- [The Farmily journey](#the-farmily-journey)
-- [Who Farmily helps](#who-farmily-helps)
-- [Features at a glance](#features-at-a-glance)
-- [How it works](#how-it-works)
-- [Research behind the project](#research-behind-the-project)
-- [Technology](#technology)
-- [Get started](#get-started)
-- [Available commands](#available-commands)
-- [Project structure](#project-structure)
-- [Backend API](#backend-api)
-- [Data, AI, and security notes](#data-ai-and-security-notes)
-- [Where we want to go next](#where-we-want-to-go-next)
-- [Contributing](#contributing)
-- [License](#license)
+Think about one tomato.
 
-## Why Farmily?
+A farmer grows it. A customer eats it. In between, it passes through buyers, a truck, maybe a cold room, and a few people who often know more about the price than the farmer does. Everyone uses a different phone call, notebook or app. Nobody sees the full picture.
 
-Agriculture is a shared journey, but the people who grow, buy, advise on, transport, and store food often use disconnected tools. Farmily explores a more joined-up experience: a farmer can plan and list a crop; a customer can discover produce; and experts and supply-chain partners have dedicated spaces for their part of the process.
+**Farmily is our attempt to put that whole journey in one place.**
 
-Farmily is being built around three ideas:
+> [!IMPORTANT]
+> **Our motto: empower every link in the farm-to-market journey.**
+> Useful information and market access should be easy to reach, whatever your role in agriculture.
 
-- **One journey, many roles:** give each participant tools designed for their needs, while connecting their work to a wider farm-to-market flow.
-- **Practical access:** bring planning, market discovery, learning, and support into one approachable product.
-- **Human-centered technology:** use AI as an assistant—not a replacement for farmers' knowledge, trusted data, or qualified experts.
+---
 
-Farmily aims to help people make better-informed decisions and find one another more easily. It does not guarantee crop outcomes, prices, sales, delivery, or professional diagnoses.
-
-## The Farmily journey
+## 🗺️ The Farmily journey
 
 <div align="center">
    <img src="docs/farmily-journey.svg" alt="The Farmily journey connecting farmers, customers, delivery partners, experts, storage partners, learning, and community" width="100%" />
 </div>
 
-*This diagram describes the product vision and prototype workflows; it is not a promise that every hand-off is already connected to a live service.*
+<sub>This shows the product vision. Some hand-offs in the current prototype are simulated. See <a href="#-honest-status">Honest status</a>.</sub>
 
-## Who Farmily helps
+---
+
+## 👥 Who Farmily is built for
+
+**Pick your role** 👇
 
 <details open>
-<summary><strong>🌾 Farmers — plan, learn, and reach the market</strong></summary>
+<summary><b>🌾 I am a farmer</b></summary>
+<br/>
 
-The farmer experience brings crop and farm-planning utilities, weather and mandi context, AI-assisted price guidance, image-based crop questions, learning resources, community, and produce listings together. The goal is to help farmers explore options, prepare for key decisions, and become easier for customers to discover—without suggesting that software can guarantee a better price or harvest.
-
-</details>
-
-<details>
-<summary><strong>🧺 Customers and buyers — discover produce and order</strong></summary>
-
-Buyers can browse marketplace items and farmer information, search and explore categories, use a cart, and follow the prototype order flow. The intended benefit is a clearer path from discovering produce to learning who is offering it, while helping customers explore local agricultural supply.
+| | |
+|---|---|
+| 😓 **The struggle** | Decisions are scattered across phone calls and word of mouth. Prices are hard to see and customers are hard to reach. |
+| 🧰 **What you get** | Crop planning tools, mandi price context, AI price advisor, image-based crop questions, learning, community, government-scheme discovery, SOS, and produce listings. |
+| 🎯 **The goal** | Help you explore options, prepare for key decisions and get discovered by customers. |
 
 </details>
 
 <details>
-<summary><strong>🧑‍🔬 Agricultural experts — organize farmer support</strong></summary>
+<summary><b>🧺 I am a customer</b></summary>
+<br/>
 
-The expert workspace explores triage, case management, consultation, scheduling, field intelligence, knowledge resources, prescription records, analytics, and community. It is intended to help experts organize requests and context so that support can be easier to coordinate. Several expert views currently use mock or sample data; the workspace is not a substitute for validated professional practice.
-
-</details>
-
-<details>
-<summary><strong>🚚 Delivery partners — manage delivery work</strong></summary>
-
-The delivery dashboard prototype includes shift planning, an online/offline state, order acceptance, active-order status, pickup and delivery verification flows, incident reporting, earnings, and performance views. It explores how delivery work might fit into the produce journey. Order alerts and operational data are simulated or mocked in parts of the current prototype.
+| | |
+|---|---|
+| 😓 **The struggle** | You rarely know who grew your food or where it came from. |
+| 🧰 **What you get** | Categories, search, nearby farmers, product and farmer details, cart, order flow, plus mandi, weather and crop-calendar widgets. |
+| 🎯 **The goal** | Go from "I want fresh produce" to "I know who is growing it". |
 
 </details>
 
 <details>
-<summary><strong>🏬 Storage partners — respond to storage requests</strong></summary>
+<summary><b>🧑‍🔬 I am an agricultural expert</b></summary>
+<br/>
 
-Storage partners can review sample requests that include crop, quantity, and duration, then move a request through accepted and completed states. This explores a way for farmers to find storage support and for facilities to manage requests. Current request handling is prototype-level and uses browser storage rather than a production storage-booking service.
+| | |
+|---|---|
+| 😓 **The struggle** | Farmer requests arrive scattered and without context. |
+| 🧰 **What you get** | Triage, case management, consultation, scheduling, field intelligence, knowledge resources, prescription records, analytics and community. |
+| 🎯 **The goal** | Organise requests so the right farmer gets help sooner. |
 
 </details>
 
-## Features at a glance
+<details>
+<summary><b>🚚 I am a delivery partner</b></summary>
+<br/>
 
-| Experience | What the prototype includes | Why it can be useful |
-| --- | --- | --- |
-| **Farm planning and soil** | Crop calendar and care, harvest planning, crop rotation, irrigation planning, fertilizer and seed-rate calculators, and soil-health tracking. | Helps organize crop-cycle decisions and common field-planning questions in one place. Recommendations should be checked against local conditions and expert advice. |
-| **Crop support** | Crop Doctor / Crop Clinic image-assisted questions, AI follow-up, and expert-request pathways. | Gives farmers a starting point for investigating visible crop concerns and finding support; it is not a confirmed diagnosis. |
-| **Market and farm finances** | Mandi prices, price trends, AI Price Advisor, middleman offer checks, profit and opportunity analysis, and a loan calculator. | Helps users compare context and think through options; shown prices, estimates, and AI-generated values must be independently verified. |
-| **Marketplace and customer discovery** | Farmer produce listings, buyer search and categories, nearby-farmer discovery, product views, cart, and an order flow. Buyer views also include mandi, weather, and crop-calendar widgets. | Brings discovery and seller information closer together for customers, while giving farmers a place to present available produce. |
-| **Weather, maps, and location** | Weather-focused tools, location-aware views, and an interactive state-level agriculture challenges map. | Helps users consider local context while planning; data availability and map indicators depend on their configured source. |
-| **Learning and community** | Learning content, market news, calendar content, community posts, and post interactions. | Makes it easier to explore information, learn from content, and share experiences. |
-| **Support and everyday tools** | Government-scheme discovery, emergency and SOS entry points, guided tutorials, profile tools, and an AI companion. | Surfaces possible support pathways and helps users get oriented in the application. Availability and outcomes are not guaranteed. |
-| **Expert workspace** | Triage, case management, consultation, scheduling, field intelligence, knowledge resources, prescription records, analytics, and community. | Helps experts explore ways to organize farmer requests and supporting context. Several views currently use mock or sample data. |
-| **Delivery workspace** | Shift planning, online/offline toggle, order acceptance, active orders, pickup/delivery verification, incident reporting, earnings, and performance views. | Demonstrates tools that may help a delivery partner organize work; current order and payout flows are not live logistics services. |
-| **Storage workspace** | Review sample storage requests with crop, quantity, and duration, then update request status. | Demonstrates a potential farmer-to-facility request flow; it is not a live capacity, booking, or inventory system. |
-| **Language and usability** | In-app English, Hindi, and Telugu translations, plus guided onboarding and voice-related UI features. | Moves toward a more accessible, familiar experience; language coverage and assistive behavior vary by feature. |
+| | |
+|---|---|
+| 😓 **The struggle** | Informal pickups, unclear order status and no record of work done. |
+| 🧰 **What you get** | Shift planning, online/offline toggle, order acceptance, active orders, pickup and delivery verification, incident reporting, earnings and performance. |
+| 🎯 **The goal** | Plug delivery into the produce journey in an organised way. |
 
-### AI assistance
+</details>
 
-The app integrates Google Gemini for text and image-enabled assistance. Text requests can fall back to Groq if Gemini is unavailable. AI behavior depends on API keys, provider access, connectivity, and provider limits. AI responses can be wrong; treat them as suggestions to verify, not as authoritative agronomic, medical, legal, or financial advice.
+<details>
+<summary><b>🏬 I am a storage partner</b></summary>
+<br/>
 
-> **Prototype honesty:** The interface demonstrates a broad product direction, but some dashboards and workflows use seeded examples, mock data, simulated actions, or browser-local persistence. See [Data, AI, and security notes](#data-ai-and-security-notes) before deploying or relying on it.
+| | |
+|---|---|
+| 😓 **The struggle** | Farmers with surplus produce and facilities with space don't easily find each other. |
+| 🧰 **What you get** | Storage requests showing crop, quantity and duration, which you can accept and complete. |
+| 🎯 **The goal** | Connect farmers who need space with facilities that have it. |
 
-## How it works
+</details>
 
-1. The React application presents a dashboard tailored to the selected user role.
-2. The frontend calls the local Node.js API for account, profile, marketplace, listing, order, learning, and community data.
-3. During development, Vite forwards `/api` requests to the backend.
-4. The backend persists prototype data in a local JSON database and can initialize it from seed data.
-5. AI features call the configured AI providers from the browser in the current prototype architecture.
+---
 
-## Research behind the project
+## ✨ Features at a glance
 
-Farmily is accompanied by a research paper available through IEEE Xplore. The paper provides research context for the project alongside this working prototype.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-📄 **[Read the Farmily research paper on IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/11594224)**
+### 🌾 Farm planning and soil
+Crop calendar and care, harvest planner, crop rotation, irrigation planner, fertilizer and seed-rate calculators, soil-health tracker.
 
-The paper and the software serve different purposes: the paper presents research, while this repository contains an evolving implementation. Please consult the publication itself for its exact title, authors, methods, and findings.
+*So the crop cycle is planned, not guessed.*
 
-## Technology
+### 🩺 Crop support
+**Crop Doctor / Crop Clinic** for image-assisted questions, AI follow-ups and expert requests.
 
-- **Frontend:** React 19, TypeScript, and Vite
-- **Backend:** Node.js HTTP server using built-in modules (no Express dependency)
-- **Prototype persistence:** JSON file database in `backend/data/` and browser `localStorage`
-- **AI providers:** Google Gemini, with Groq fallback for text requests
-- **UI and visualization:** Tailwind CSS via CDN, Framer Motion, Chart.js, Leaflet, and Three.js ecosystem libraries
+*A starting point when a leaf looks wrong.*
 
-## Get started
+### 💰 Market and money
+Mandi prices and trends, **AI Price Advisor**, **middleman offer check**, profit and opportunity analysis, loan calculator.
 
-### Prerequisites
+*Compare before you say yes to an offer.*
 
-- Node.js 18 or newer (Node.js 20 LTS is a good choice)
-- npm
-- API keys for the AI features you want to use
+### 🛒 Marketplace
+Farmer listings, search and categories, nearby farmers, product pages, cart, order flow.
 
-### 1. Clone and install
+*Produce and the person behind it, together.*
+
+</td>
+<td width="50%" valign="top">
+
+### 🌦️ Weather and maps
+Weather tools, location-aware views and an interactive **state-level agriculture challenges map**.
+
+*Local context for local decisions.*
+
+### 📚 Learning and community
+Learning content, market news, calendar, community posts and likes.
+
+*Learn from content and from each other.*
+
+### 🆘 Support and everyday tools
+Government-scheme discovery, SOS and emergency entry points, guided tutorials, profile tools, **AI companion**.
+
+*Help is never far from the screen.*
+
+### 🌐 Language and usability
+**English, Hindi and Telugu**, guided onboarding and voice-related features.
+
+*Because tech should speak your language.*
+
+</td>
+</tr>
+</table>
+
+### 🤖 About the AI
+
+Farmily uses **Google Gemini** for text and image help, with **Groq** as a fallback for text requests.
+
+> [!WARNING]
+> AI can be wrong. Treat answers as suggestions to verify, not as a confirmed diagnosis or professional advice.
+
+---
+
+## 📄 The research behind it
+
+Farmily is backed by a research paper that explains the problem and the research context.
+
+<div align="center">
+
+[![Read on IEEE Xplore](https://img.shields.io/badge/📄_Read_the_Farmily_paper-IEEE_Xplore-00629B?style=for-the-badge)](https://ieeexplore.ieee.org/abstract/document/11594224)
+
+</div>
+
+The paper presents the research. This repository is an evolving implementation, so the two may differ in places.
+
+---
+
+## 🏗️ How it works
+
+```mermaid
+flowchart TB
+    UI["⚛️ React + TypeScript app<br/>Role-based dashboards"]
+    API["🟢 Node.js API"]
+    DB[("📄 JSON prototype database")]
+    LS["💾 Browser localStorage"]
+    AI["✨ Gemini, Groq fallback"]
+
+    UI -->|"/api"| API
+    API --> DB
+    UI --> LS
+    UI -->|"AI requests"| AI
+
+    style UI fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    style API fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    style DB fill:#fff8e1,stroke:#f9a825,color:#6d4c00
+    style LS fill:#fff8e1,stroke:#f9a825,color:#6d4c00
+    style AI fill:#f3e5f5,stroke:#7b1fa2,color:#4a148c
+```
+
+**Stack:** React 19 · TypeScript · Vite · Node.js built-in HTTP server · Tailwind CSS · Framer Motion · Chart.js · Leaflet · Three.js ecosystem · Gemini · Groq
+
+---
+
+## 🚀 Get started
+
+You need **Node.js 18+** (20 LTS recommended) and npm.
 
 ```bash
 git clone https://github.com/rajvarshith14/farmily-enterprise.git
@@ -155,142 +229,182 @@ cd farmily-enterprise
 npm install
 ```
 
-### 2. Configure environment variables
-
-Create a `.env` file in the repository root. Add the keys for the providers you want to enable:
+Create a `.env` file in the project root:
 
 ```dotenv
 VITE_GEMINI_API_KEY=your_gemini_api_key
 VITE_GROQ_API_KEY=your_groq_api_key
-```
-
-The Vite configuration also reads `GEMINI_API_KEY` for Gemini integrations that use the compatibility variable. If a feature that uses that path needs it, add:
-
-```dotenv
+# Optional compatibility variable read by the Vite config
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Do not commit `.env` or real API keys. The application can be explored without configuring AI keys, but AI-powered features will not work correctly.
-
-### 3. Start the application
+Then run it:
 
 ```bash
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:3000`). The development script starts both the frontend and backend. The API normally listens on port `4000`.
+Open the URL Vite prints (usually `http://localhost:3000`). The API runs on port `4000`.
 
-To run either process separately, use two terminals:
+> [!TIP]
+> No API keys? You can still explore the app. Only the AI features won't work.
 
-```bash
-npm run dev:server
-```
+<details>
+<summary><b>🧰 All commands</b></summary>
+<br/>
 
-```bash
-npm run dev:web
-```
+| Command | What it does |
+|---|---|
+| `npm run dev` | Frontend and backend together |
+| `npm run dev:web` | Frontend only |
+| `npm run dev:server` | Backend only |
+| `npm run build` | Production build |
+| `npm run preview` | Preview the build |
+| `npm run lint` | TypeScript check |
+| `npm run start:server` | Start the backend server |
 
-The Vite development server proxies `/api` to `http://localhost:4000`.
+</details>
 
-## Available commands
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the frontend and backend together. |
-| `npm run dev:web` | Start the Vite frontend only. |
-| `npm run dev:server` | Start the Node.js API server only. |
-| `npm run build` | Build the frontend for production. |
-| `npm run preview` | Preview the built frontend locally. |
-| `npm run lint` | Run the TypeScript compiler check (`tsc --noEmit`). |
-| `npm run start:server` | Start the backend server. |
-
-## Project structure
+<details>
+<summary><b>📁 Project structure</b></summary>
+<br/>
 
 ```text
 .
-├── App.tsx                 # Main application and role-based view orchestration
-├── components/             # Feature UI and dashboards
-├── contexts/               # Shared React contexts, including language support
-├── data/                   # Frontend data and static resources
+├── App.tsx              # Main app and role-based views
+├── components/          # Feature UI and dashboards
+├── contexts/            # Shared React contexts
+├── data/                # Frontend data and static resources
 ├── backend/
-│   ├── server.mjs          # REST API server
-│   ├── seedData.mjs        # Initial prototype data
-│   └── data/               # Runtime JSON database (created/updated locally)
-├── services/               # API and AI service integrations
-├── src/utils/              # Shared AI fallback utilities
-├── landing page/           # Landing-page source and components
-├── translations.ts         # In-app translation strings
-├── types.ts                # Shared TypeScript types
-├── scripts/dev.mjs         # Starts frontend and backend together
-└── package.json            # Dependencies and npm scripts
+│   ├── server.mjs       # REST API server
+│   ├── seedData.mjs     # Initial prototype data
+│   └── data/            # Runtime JSON database
+├── services/            # API and AI integrations
+├── src/utils/           # AI fallback utilities
+├── landing page/        # Landing page source
+├── translations.ts      # Translation strings
+├── types.ts             # Shared types
+└── scripts/dev.mjs      # Runs frontend and backend
 ```
 
-## Backend API
+</details>
 
-The local API includes the following routes:
+<details>
+<summary><b>🔌 API routes</b></summary>
+<br/>
 
 | Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/health` | Check backend availability. |
-| `POST` | `/api/auth/register` | Register an account. |
-| `POST` | `/api/auth/login` | Sign in. |
-| `GET` | `/api/me` | Get the current authenticated user. |
-| `PUT` | `/api/profile` | Update the user profile. |
-| `GET` | `/api/marketplace` | Get marketplace products and farmer information. |
-| `GET` | `/api/listings` | Browse farmer listings. |
-| `POST` | `/api/listings` | Create a listing. |
-| `DELETE` | `/api/listings/:id` | Delete a listing. |
-| `GET` | `/api/community` | Get community posts. |
-| `POST` | `/api/community/posts` | Create a community post. |
-| `POST` | `/api/community/posts/:id/like` | Toggle a post like. |
-| `GET` | `/api/learning/content` | Get learning content. |
-| `GET` | `/api/learning/news` | Get market news. |
-| `GET` | `/api/learning/calendar` | Get learning/calendar data. |
-| `POST` | `/api/orders` | Create an order. |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/auth/register` | Register |
+| `POST` | `/api/auth/login` | Sign in |
+| `GET` | `/api/me` | Current user |
+| `PUT` | `/api/profile` | Update profile |
+| `GET` | `/api/marketplace` | Products and farmers |
+| `GET` `POST` | `/api/listings` | Browse or create listings |
+| `DELETE` | `/api/listings/:id` | Delete a listing |
+| `GET` | `/api/community` | Community posts |
+| `POST` | `/api/community/posts` | Create a post |
+| `POST` | `/api/community/posts/:id/like` | Toggle a like |
+| `GET` | `/api/learning/content` | Learning content |
+| `GET` | `/api/learning/news` | Market news |
+| `GET` | `/api/learning/calendar` | Calendar data |
+| `POST` | `/api/orders` | Create an order |
 
-## Data, AI, and security notes
+</details>
 
-- **Prototype storage:** The JSON database and browser `localStorage` are for local prototyping, not production-scale or multi-user deployment. Do not store real customer or farm data in a public deployment without replacing them with appropriate production services.
-- **Browser API keys:** Variables prefixed with `VITE_` are embedded in client-side code and are visible to users. The current AI integration is designed for a prototype. For a public or production deployment, route provider requests through a secured server, keep secrets server-side, and apply suitable authentication, quotas, and monitoring.
-- **AI output:** AI suggestions may be inaccurate, incomplete, or out of date. Check important crop-health, pesticide, financial, and market decisions with trusted local sources or qualified professionals. Image-based suggestions are not a laboratory diagnosis.
-- **Market and weather information:** Availability and accuracy depend on the data source and prototype configuration. Do not treat sample or generated values as verified live data.
-- **Accounts:** The app includes prototype authentication and session flows. Review and harden authentication, authorization, password handling, and data protection before using it with real users.
+---
 
-## Where we want to go next
+## 🔍 Honest status
 
-**This is not the final version of Farmily.** The current repository is a foundation and a way to explore the product direction. We want to keep learning from farmers and every partner in the journey, then improve the product with their real-world needs at the center.
+Farmily is a **prototype**, and we'd rather say that upfront.
 
-| Next area to explore | Who it should help | What better could look like |
-| --- | --- | --- |
-| **Listen and test with stakeholders** | Farmers, customers, experts, delivery and storage partners | Pilot with real users, learn where tasks are confusing, and prioritize changes based on evidence rather than assumptions. |
-| **More dependable market and weather data** | Farmers and customers | Clearly sourced, timestamped information that users can understand and verify. |
-| **A secure, scalable foundation** | Everyone using the platform | Replace prototype persistence with an appropriate production database, robust access controls, privacy protections, and reliable operational monitoring. |
-| **Connected order and logistics workflows** | Farmers, customers, delivery and storage partners | Explore transparent order status, practical hand-offs, and partner workflows that work beyond simulated data. |
-| **More inclusive access** | Farmers and customers across regions and abilities | Improve language coverage, accessibility, low-bandwidth behavior, mobile usability, and voice support through user testing. |
-| **Responsible AI and expert collaboration** | Farmers and agricultural experts | Make AI limitations visible, improve evaluation with domain experts, and make it easier to escalate questions to qualified people. |
-| **Clearer trust and outcomes** | All stakeholders | Help users understand where information comes from and evaluate whether the platform is genuinely useful to them. |
+- Several expert and delivery views use **mock or simulated data**.
+- Storage requests live in the **browser**, and the backend uses a **local JSON file**.
+- `VITE_` keys are **visible in the browser**. Move AI calls to a secure server before any public deployment.
+- Verify prices, weather and AI-generated values before relying on them.
+- Authentication is prototype-level. Don't store real farmer or customer data yet.
 
-These are directions to investigate—not shipped features or fixed promises. The best next version should be shaped with the people who will use it.
+---
 
-> 🌱 **The long-term hope:** Farmily grows from a helpful set of prototype tools into a trusted, accessible ecosystem where the people who grow, advise, buy, move, and store food can work together with greater clarity.
+## 🔭 This is not the final version
 
-## Contributing
+This is where Farmily **starts**, not where it ends. We want to keep building it with the people who will use it.
 
-Contributions, bug reports, and practical suggestions are welcome.
+```mermaid
+flowchart LR
+    N["🟢 TODAY<br/>Working prototype"] --> X["🟡 NEXT<br/>Secure backend and real database"]
+    X --> Y["🟠 THEN<br/>Pilot with real users"]
+    Y --> Z["🌳 VISION<br/>Trusted connected ecosystem"]
+```
 
-1. Open an issue describing the problem or proposed change.
-2. Fork the repository and create a focused feature branch.
-3. Make your change and run `npm run lint` and `npm run build`.
-4. Open a pull request with a clear summary, screenshots for UI changes, and any relevant test or manual verification details.
+| Stakeholder | What we expect Farmily to become for them |
+|---|---|
+| 🌾 **Farmers** | Clearly sourced, timestamped price and weather information, more languages, better voice and low-internet support |
+| 🧺 **Customers** | Real order tracking and more clarity about who grew their food |
+| 🧑‍🔬 **Experts** | Real case data and an easy hand-over from AI answers to a human |
+| 🚚 **Delivery partners** | Live orders and practical pickup-to-drop workflows |
+| 🏬 **Storage partners** | Real capacity, booking and inventory instead of sample requests |
 
-Please avoid including credentials, private user information, or real farm data in issues, commits, or pull requests.
+<details>
+<summary><b>✅ Our checklist</b></summary>
+<br/>
 
-## License
+- [ ] Move AI calls to a secure backend
+- [ ] Replace the JSON file with a production database
+- [ ] Strengthen authentication and data protection
+- [ ] Source and timestamp market and weather data
+- [ ] Connect order, delivery and storage into one live flow
+- [ ] Improve languages, accessibility and mobile use
+- [ ] Evaluate AI outputs with agricultural experts
+- [ ] Pilot with real farmers and partners
 
-Farmily is distributed under the [Apache License 2.0](LICENSE). Third-party packages and external assets may have their own licenses and terms.
+</details>
+
+These are directions we want to explore, not promises.
+
+---
+
+## 🤝 Contributing
+
+Ideas, bug reports and pull requests are welcome.
+
+1. Open an issue describing the problem or idea.
+2. Fork the repo and create a focused branch.
+3. Run `npm run lint` and `npm run build`.
+4. Open a pull request with a clear summary, plus screenshots for UI changes.
+
+Please never include API keys, private information or real farm data.
+
+---
+
+## 📜 License
+
+[Apache License 2.0](LICENSE). Third-party packages and assets may have their own licenses.
+
+<!--
+SCREENSHOTS: put images in docs/screenshots/, then move this block above "About the AI" and remove the comment markers.
+
+<table>
+<tr>
+<td><img src="docs/screenshots/farmer-dashboard.png" alt="Farmer dashboard" /></td>
+<td><img src="docs/screenshots/marketplace.png" alt="Marketplace" /></td>
+</tr>
+<tr>
+<td align="center"><b>Farmer dashboard</b></td>
+<td align="center"><b>Marketplace</b></td>
+</tr>
+</table>
+-->
 
 ---
 
 <div align="center">
-   <sub>Built to explore a more connected, accessible digital experience for agriculture.</sub>
+
+**🌾 From the field to the table, nobody should be left out of the picture.**
+
+⭐ Like the idea? Star the repo so more people can find it.
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=100&section=footer" alt="" width="100%" />
+
 </div>
